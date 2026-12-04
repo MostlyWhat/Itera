@@ -6,7 +6,7 @@ This document explains the layers, the path of one request, and the design patte
 
 ## MVC and MVP
 
-The main pattern is **Model–View–Controller (MVC)**, the pattern of Laravel. Inertia makes the controller work like the presenter of **Model–View–Presenter (MVP)**.
+The first main pattern is **Model–View–Controller (MVC)**, the pattern of Laravel. Inertia makes the controller work like the presenter of **Model–View–Presenter (MVP)**.
 
 | Role                   | In Itera                                           | Job                                                                                   |
 | ---------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
@@ -29,6 +29,60 @@ Why one app and not a separate frontend with a JSON API:
 - Wayfinder generates TypeScript functions for the routes, so a renamed route breaks the frontend build, not the running app.
 - Feature tests check a full request, with the page props (`assertInertia`).
 - A mobile app in the future needs new API routes. The actions and queries stay usable for them.
+
+## Strategy pattern
+
+The second main pattern is **Strategy**. It sorts the tasks in the order that the user picks (FR-5). [ITERA-07](stories/itera-07.md) adds it, and [ITERA-08](stories/itera-08.md) adds two more strategies.
+
+```mermaid
+classDiagram
+    class TaskOrder {
+        <<interface>>
+        +apply(Builder query) Builder
+        +sort(Collection tasks) Collection
+    }
+    class StackOrder {
+        +joinStack(Builder query)$ Builder
+        +stackKey(Task task)$ list
+    }
+    class DeadlineOrder
+    class BalancedOrder {
+        +SOON_DAYS = 3
+        +urgency(Task task)$ int
+    }
+    class SortingMode {
+        <<enum>>
+        Stack
+        Deadline
+        Balanced
+        +strategy() TaskOrder
+    }
+    TaskOrder <|.. StackOrder
+    TaskOrder <|.. DeadlineOrder
+    TaskOrder <|.. BalancedOrder
+    SortingMode ..> TaskOrder : returns
+    CurrentSprintBoard ..> TaskOrder : uses
+```
+
+| Role               | In Itera                                                                                                            | Job                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Strategy interface | `App\Priority\TaskOrder`                                                                                            | One contract: `apply()` sorts a database query, `sort()` sorts tasks already loaded.           |
+| Strategies         | `StackOrder`, `DeadlineOrder`, `BalancedOrder`                                                                      | One sorting method each. `StackOrder` also gives the stack order that the others use for ties. |
+| Choice             | `App\Enums\SortingMode`, saved in `users.sorting_mode`                                                              | Maps the user's choice to its strategy with `strategy()`.                                      |
+| Context            | `CurrentSprintBoard` (the board), `PriorityController` (the Priority page), `SprintController` (the sprint backlog) | Ask for a `TaskOrder` and use it, without knowing which one.                                   |
+
+How a page gets its strategy:
+
+1. `AppServiceProvider` binds `TaskOrder` in the service container.
+2. On each request, the binding reads the signed-in user's `sorting_mode` and returns `$mode->strategy()`. A guest gets `StackOrder`.
+3. A class asks for `TaskOrder` in its constructor, for example `CurrentSprintBoard::__construct(TaskOrder $order)`.
+4. The class calls `$order->sort($tasks)` or `$order->apply($query)`.
+
+Why Strategy:
+
+- A new sorting method is one new class and one new enum case. The board, the backlog, and the Priority page do not change.
+- Each method is a small class with one job, so a unit test can check it alone (`tests/Unit/Priority/TaskOrderTest.php`).
+- `tests/Unit/ArchitectureTest.php` checks that every class in `App\Priority` implements `TaskOrder`.
 
 ## Layers
 
@@ -87,19 +141,19 @@ Every app URL starts with the team slug: `/{current_team}/sprints`. Each user ha
 
 ## Design patterns
 
-| Pattern             | Where                                                     | Why                                                                                                                                                           |
-| ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MVC / MVP           | Models, Svelte pages, controllers                         | The controller prepares the props, and the page only shows them. See [MVC and MVP](#mvc-and-mvp).                                                             |
-| Strategy            | `app/Priority/TaskOrder` and 3 classes                    | The backlog, the board, and the Priority page sort tasks without knowing the method. See [ITERA-07](stories/itera-07.md) and [ITERA-08](stories/itera-08.md). |
-| Action class        | `app/Actions`                                             | One change has one home. Controllers stay short, and tests can call the action directly.                                                                      |
-| Query object        | `app/Queries`                                             | A page read with joins and grouping stays out of the controller.                                                                                              |
-| Form request        | `app/Http/Requests`                                       | Validation and input cleanup run before the controller.                                                                                                       |
-| Policy              | `app/Policies`                                            | One place decides access for each model.                                                                                                                      |
-| Enum with label     | `app/Enums`                                               | A status has one list of values and one label for each value. The frontend gets the label.                                                                    |
-| Data object         | `app/Data`                                                | Read-only shapes such as `UserTeam`, sent to the frontend.                                                                                                    |
-| Trait               | `app/Concerns/Archivable`                                 | Areas and projects share the archive behavior.                                                                                                                |
-| Snapshot            | `sprint_commitments`                                      | A sprint keeps the title and points of each task from that week. See [ITERA-04](stories/itera-04.md) and [ITERA-10](stories/itera-10.md).                     |
-| Template and copies | `recurrence_templates` and `tasks.recurrence_template_id` | A weekly task makes one normal task for each week. See [ITERA-09](stories/itera-09.md).                                                                       |
+| Pattern             | Where                                                     | Why                                                                                                                                       |
+| ------------------- | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| MVC / MVP           | Models, Svelte pages, controllers                         | The controller prepares the props, and the page only shows them. See [MVC and MVP](#mvc-and-mvp).                                         |
+| Strategy            | `app/Priority/TaskOrder` and 3 classes                    | The backlog, the board, and the Priority page sort tasks without knowing the method. See [Strategy pattern](#strategy-pattern).           |
+| Action class        | `app/Actions`                                             | One change has one home. Controllers stay short, and tests can call the action directly.                                                  |
+| Query object        | `app/Queries`                                             | A page read with joins and grouping stays out of the controller.                                                                          |
+| Form request        | `app/Http/Requests`                                       | Validation and input cleanup run before the controller.                                                                                   |
+| Policy              | `app/Policies`                                            | One place decides access for each model.                                                                                                  |
+| Enum with label     | `app/Enums`                                               | A status has one list of values and one label for each value. The frontend gets the label.                                                |
+| Data object         | `app/Data`                                                | Read-only shapes such as `UserTeam`, sent to the frontend.                                                                                |
+| Trait               | `app/Concerns/Archivable`                                 | Areas and projects share the archive behavior.                                                                                            |
+| Snapshot            | `sprint_commitments`                                      | A sprint keeps the title and points of each task from that week. See [ITERA-04](stories/itera-04.md) and [ITERA-10](stories/itera-10.md). |
+| Template and copies | `recurrence_templates` and `tasks.recurrence_template_id` | A weekly task makes one normal task for each week. See [ITERA-09](stories/itera-09.md).                                                   |
 
 ## Frontend
 
