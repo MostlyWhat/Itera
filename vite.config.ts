@@ -9,7 +9,9 @@ const isSvelteCheck = process.argv.some((argument) =>
     argument.includes('svelte-check'),
 );
 
-if (isSvelteCheck) {
+// laravel-vite-plugin stops a dev server in CI. svelte-check and Vitest load
+// this config the same way as a dev server, but they start no server.
+if (isSvelteCheck || process.env.VITEST) {
     process.env.LARAVEL_BYPASS_ENV_CHECK ??= '1';
 }
 
