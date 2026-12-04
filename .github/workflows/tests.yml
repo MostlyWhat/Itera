@@ -29,7 +29,8 @@ jobs:
         with:
           php-version: '8.4'
           tools: composer:v2
-          coverage: none
+          # PCOV measures the PHP test coverage in the last step.
+          coverage: pcov
 
       # Installs the pnpm version from "packageManager" in package.json.
       - name: Setup pnpm
@@ -46,3 +47,9 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+      # Run the PHP tests again with PCOV and print the coverage of each file.
+      # composer ci:check does not do this, because most local PHP setups
+      # have no coverage driver. The minimum (--min) comes after the first run.
+      - name: PHP Coverage
+        run: php artisan test --coverage --compact
