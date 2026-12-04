@@ -50,6 +50,6 @@ jobs:
 
       # Run the PHP tests again with PCOV and print the coverage of each file.
       # composer ci:check does not do this, because most local PHP setups
-      # have no coverage driver. The minimum (--min) comes after the first run.
+      # have no coverage driver. The job fails below 95 % (97.3 % in PR #17).
       - name: PHP Coverage
-        run: php artisan test --coverage --compact
+        run: php artisan test --coverage --min=95 --compact

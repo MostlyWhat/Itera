@@ -66,6 +66,8 @@ Always put the props under `props`. A prop with the name of a Svelte mount optio
 
 ## Coverage
 
-The Tests workflow installs PCOV and runs `php artisan test --coverage --compact` after the other checks. The output shows the coverage of each file in `app/`.
+The Tests workflow installs PCOV and runs `php artisan test --coverage --min=95 --compact` after the other checks. The output shows the coverage of each file in `app/`. The job fails when the total coverage is below 95 %. The first measurement was 97.3 %.
+
+When new code has no tests, the coverage drops. Add the tests. Lower the minimum only after a team decision.
 
 Most local PHP setups have no coverage driver, so `composer ci:check` does not measure coverage. To measure it on your computer, install PCOV or Xdebug, then run `php artisan test --coverage`.
