@@ -33,17 +33,30 @@ class TargetSuggestion
             ->filter(fn ($points) => $points !== null)
             ->map(fn ($points) => (int) $points);
 
-        $points = $earlier->prepend($completed ?? (int) $sprint->completed_points)->values();
+        return self::fromPoints(
+            $earlier->prepend($completed ?? (int) $sprint->completed_points)->all(),
+        );
+    }
 
-        if ($points->sum() === 0) {
+    /**
+     * The suggestion from a list of completed points, newest first. It uses
+     * no database, so a unit test can check the math. With no completed
+     * points at all, there is nothing to suggest.
+     *
+     * @param  array<int>  $points
+     * @return array{points: int, sprints: int, average: float}|null
+     */
+    public static function fromPoints(array $points): ?array
+    {
+        if (array_sum($points) === 0) {
             return null;
         }
 
-        $average = $points->avg();
+        $average = array_sum($points) / count($points);
 
         return [
             'points' => max(1, (int) round($average)),
-            'sprints' => $points->count(),
+            'sprints' => count($points),
             'average' => round($average, 1),
         ];
     }

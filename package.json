@@ -9,6 +9,8 @@
         "check": "vp check",
         "check:fix": "vp check --fix",
         "types:check": "svelte-check --tsconfig ./tsconfig.json",
+        "test": "vp test",
+        "test:watch": "vp test watch",
         "prepare": "vp config --hooks --no-agent"
     },
     "dependencies": {
@@ -31,9 +33,12 @@
         "@laravel/vite-plugin-wayfinder": "^0.1.3",
         "@shadcn-svelte/primitives": "^0.0.1",
         "@tailwindcss/vite": "^4.1.11",
+        "@testing-library/svelte": "^5.4.2",
+        "@testing-library/user-event": "^14.6.14",
         "@types/node": "^22.13.5",
         "concurrently": "^10.0.3",
         "embla-carousel-svelte": "^8.6.0",
+        "jsdom": "^31.0.1",
         "layerchart": "^2.10.1",
         "paneforge": "^1.0.2",
         "shadcn-svelte": "1.8.1",
