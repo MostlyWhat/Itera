@@ -26,6 +26,16 @@ export default defineConfig({
             formVariants: true,
         }),
     ]),
+    // Svelte docs: tests must load the browser build of Svelte, not the
+    // server build. Only Vitest sets VITEST, so the app build does not change.
+    resolve: process.env.VITEST ? { conditions: ['browser'] } : undefined,
+    // Frontend tests (`pnpm run test`). jsdom gives each test a page to render
+    // components into. docs/testing.md explains the setup.
+    test: {
+        environment: 'jsdom',
+        include: ['resources/js/**/*.test.ts'],
+        setupFiles: ['resources/js/tests/setup.ts'],
+    },
     server: {
         // Herd names the dev host after the folder ("Itera.test"). The browser
         // sends "itera.test", and the hot-reload websocket compares hosts by case.
