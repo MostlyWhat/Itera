@@ -54,12 +54,15 @@ Local email uses the `log` mailer. To read an email, look in `storage/logs/larav
 | ---------------------- | ------------------------------------------------ |
 | `composer run dev`     | Starts the Vite dev server and the Laravel tools |
 | `composer test`        | Runs Pint (check), PHPStan, and Pest             |
+| `pnpm run test`        | Runs the frontend tests (Vitest)                 |
 | `composer lint`        | Formats PHP with Pint                            |
 | `pnpm run check`       | Checks frontend format and lint (Vite+)          |
 | `pnpm run check:fix`   | Fixes frontend format and lint                   |
 | `pnpm run types:check` | Runs svelte-check                                |
 | `pnpm run build`       | Builds the frontend for production               |
 | `composer ci:check`    | Runs all the checks that CI runs                 |
+
+The test levels and conventions are in [Testing](testing.md).
 
 ## Commit hooks
 
