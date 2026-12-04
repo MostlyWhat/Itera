@@ -42,11 +42,11 @@ Both ways add a local admin account. See [Development](docs/development.md#local
 
 ## Documentation
 
-| Document                                     | Contents                                                                 |
-| -------------------------------------------- | ------------------------------------------------------------------------ |
-| [Architecture](docs/architecture.md)         | Layers, the path of one request, team scoping, design patterns           |
-| [Decision records](docs/decisions/README.md) | The reasons for the main technical decisions                             |
-| [Data model](docs/data-model.md)             | Entity diagram and the rules that the schema keeps                       |
-| [Testing](docs/testing.md)                   | Feature, unit, architecture, and frontend tests, coverage                |
-| [Development](docs/development.md)           | Local setup, Docker, admin login, commands, commit hooks, commit markers |
-| [Deployment](docs/deployment.md)             | Wasmer Edge, CI/CD, secrets, database, email, logs, rollback             |
+| Document                               | Contents                                                                 |
+| -------------------------------------- | ------------------------------------------------------------------------ |
+| [Architecture](docs/architecture.md)   | Layers, the path of one request, team scoping, design patterns           |
+| [User stories](docs/stories/README.md) | Each Jira story: criteria, features, how it works, tests, consequences   |
+| [Data model](docs/data-model.md)       | Entity diagram and the rules that the schema keeps                       |
+| [Testing](docs/testing.md)             | Feature, unit, architecture, and frontend tests, coverage                |
+| [Development](docs/development.md)     | Local setup, Docker, admin login, commands, commit hooks, commit markers |
+| [Deployment](docs/deployment.md)       | Wasmer Edge, CI/CD, secrets, database, email, logs, rollback             |

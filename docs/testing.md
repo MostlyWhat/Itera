@@ -1,6 +1,6 @@
 # Testing
 
-Itera has three test levels. [ADR 0006](decisions/0006-testing-levels.md) explains the choice.
+Itera has three test levels. Each [user story](stories/README.md) lists the tests that prove its acceptance criteria.
 
 | Level    | Tool                      | Folder                      | What it checks                                                          |
 | -------- | ------------------------- | --------------------------- | ----------------------------------------------------------------------- |
@@ -19,6 +19,41 @@ Itera has three test levels. [ADR 0006](decisions/0006-testing-levels.md) explai
 | `pnpm run test:watch`                    | Runs the frontend tests again after each change           |
 | `composer test`                          | Runs Pint (check), PHPStan, and the PHP tests             |
 | `composer ci:check`                      | Runs all the checks that CI runs, frontend tests included |
+
+## Run the tests in Docker
+
+Use this method when PHP, Composer, Node.js, or pnpm is not on your computer. You need [Docker](https://docs.docker.com/get-docker/) only. The `Dockerfile` installs PHP 8.5 and Composer with [php.new](https://php.new), Node.js 24, and pnpm. It then runs the same setup as `composer setup`.
+
+1. Open a terminal in the project folder.
+2. Build the image:
+
+    ```bash
+    docker build -t itera-dev .
+    ```
+
+3. Run the PHP tests in a new container:
+
+    ```bash
+    docker run --rm itera-dev php artisan test
+    ```
+
+4. Run the frontend tests:
+
+    ```bash
+    docker run --rm itera-dev pnpm run test
+    ```
+
+5. Run all the checks that CI runs:
+
+    ```bash
+    docker run --rm itera-dev composer ci:check
+    ```
+
+Each command starts a new container from the image and removes it at the end (`--rm`). Put any other command after the image name in the same way, for example `docker run --rm itera-dev php artisan test --filter=SprintReview`.
+
+The image copies the project at build time. After a code change, build the image again before you run the tests. `.dockerignore` keeps out `.env`, `vendor`, `node_modules`, and local databases, so the tests never use your local secrets or data.
+
+To open the app in the same image, see [Development](development.md#docker).
 
 ## Feature tests
 

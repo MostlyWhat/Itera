@@ -2,7 +2,33 @@
 
 Itera is one Laravel application. Laravel handles the routes, the rules, and the data. Inertia sends each page to Svelte as a component name and its props. There is no separate JSON API.
 
-This document explains the layers, the path of one request, and the design patterns. The reasons for the larger choices are in the [decision records](decisions/README.md). The tables are in the [data model](data-model.md).
+This document explains the layers, the path of one request, and the design patterns. Each [user story](stories/README.md) explains its decisions and their consequences. The tables are in the [data model](data-model.md).
+
+## MVC and MVP
+
+The main pattern is **Model–View–Controller (MVC)**, the pattern of Laravel. Inertia makes the controller work like the presenter of **Model–View–Presenter (MVP)**.
+
+| Role                   | In Itera                                           | Job                                                                                   |
+| ---------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Model                  | `app/Models`, with `app/Actions` and `app/Queries` | The data, the relations, and the rules. No model knows about HTTP or pages.           |
+| View                   | `resources/js/pages` and `resources/js/components` | Svelte components. They show the props and send forms. They do not query data.        |
+| Controller / Presenter | `app/Http/Controllers`                             | Takes the request, calls the model layer, and gives the view a prepared set of props. |
+
+Why the controller is also a presenter:
+
+- A classic Laravel controller returns a Blade template, and the template can read the models.
+- In Itera, the controller returns `Inertia::render('sprints/Review', [...])` with plain arrays. It formats the dates, counts the points, and adds the labels.
+- The Svelte page gets only those props. It cannot load a model or run a query, so it is a passive view, as in MVP.
+- A user action in the view goes back through a route to a controller. The view never changes a model directly.
+
+Example: `SprintReviewController::show()` loads the sprint, splits the commitments into done and unfinished, asks `TargetSuggestion` for a target, and sends the result to `pages/sprints/Review.svelte`.
+
+Why one app and not a separate frontend with a JSON API:
+
+- One deploy, one session, and one place for validation and access rules.
+- Wayfinder generates TypeScript functions for the routes, so a renamed route breaks the frontend build, not the running app.
+- Feature tests check a full request, with the page props (`assertInertia`).
+- A mobile app in the future needs new API routes. The actions and queries stay usable for them.
 
 ## Layers
 
@@ -61,18 +87,19 @@ Every app URL starts with the team slug: `/{current_team}/sprints`. Each user ha
 
 ## Design patterns
 
-| Pattern             | Where                                                     | Why                                                                                                                                                |
-| ------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Strategy            | `app/Priority/TaskOrder` and 3 classes                    | The backlog, the board, and the Priority page sort tasks without knowing the method. [ADR 0003](decisions/0003-strategy-pattern-for-task-order.md) |
-| Action class        | `app/Actions`                                             | One change has one home. Controllers stay short, and tests can call the action directly.                                                           |
-| Query object        | `app/Queries`                                             | A page read with joins and grouping stays out of the controller.                                                                                   |
-| Form request        | `app/Http/Requests`                                       | Validation and input cleanup run before the controller.                                                                                            |
-| Policy              | `app/Policies`                                            | One place decides access for each model.                                                                                                           |
-| Enum with label     | `app/Enums`                                               | A status has one list of values and one label for each value. The frontend gets the label.                                                         |
-| Data object         | `app/Data`                                                | Read-only shapes such as `UserTeam`, sent to the frontend.                                                                                         |
-| Trait               | `app/Concerns/Archivable`                                 | Areas and projects share the archive behavior.                                                                                                     |
-| Snapshot            | `sprint_commitments`                                      | A sprint keeps the title and points of each task from that week. [ADR 0004](decisions/0004-sprint-commitment-snapshots.md)                         |
-| Template and copies | `recurrence_templates` and `tasks.recurrence_template_id` | A weekly task makes one normal task for each week. [ADR 0005](decisions/0005-weekly-tasks-from-templates.md)                                       |
+| Pattern             | Where                                                     | Why                                                                                                                                                           |
+| ------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MVC / MVP           | Models, Svelte pages, controllers                         | The controller prepares the props, and the page only shows them. See [MVC and MVP](#mvc-and-mvp).                                                             |
+| Strategy            | `app/Priority/TaskOrder` and 3 classes                    | The backlog, the board, and the Priority page sort tasks without knowing the method. See [ITERA-07](stories/itera-07.md) and [ITERA-08](stories/itera-08.md). |
+| Action class        | `app/Actions`                                             | One change has one home. Controllers stay short, and tests can call the action directly.                                                                      |
+| Query object        | `app/Queries`                                             | A page read with joins and grouping stays out of the controller.                                                                                              |
+| Form request        | `app/Http/Requests`                                       | Validation and input cleanup run before the controller.                                                                                                       |
+| Policy              | `app/Policies`                                            | One place decides access for each model.                                                                                                                      |
+| Enum with label     | `app/Enums`                                               | A status has one list of values and one label for each value. The frontend gets the label.                                                                    |
+| Data object         | `app/Data`                                                | Read-only shapes such as `UserTeam`, sent to the frontend.                                                                                                    |
+| Trait               | `app/Concerns/Archivable`                                 | Areas and projects share the archive behavior.                                                                                                                |
+| Snapshot            | `sprint_commitments`                                      | A sprint keeps the title and points of each task from that week. See [ITERA-04](stories/itera-04.md) and [ITERA-10](stories/itera-10.md).                     |
+| Template and copies | `recurrence_templates` and `tasks.recurrence_template_id` | A weekly task makes one normal task for each week. See [ITERA-09](stories/itera-09.md).                                                                       |
 
 ## Frontend
 

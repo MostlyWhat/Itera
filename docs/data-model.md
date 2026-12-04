@@ -125,4 +125,4 @@ Some rules are in the code, not in the schema:
 - Story points must be on the Fibonacci scale (`StoryPoints` enum).
 - Only a parent task has story points. Subtasks have none, so they do not change the sprint points.
 
-The reasons for the commitment copies and the weekly templates are in [ADR 0004](decisions/0004-sprint-commitment-snapshots.md) and [ADR 0005](decisions/0005-weekly-tasks-from-templates.md).
+The reasons for the commitment copies and the weekly templates are in [ITERA-04](stories/itera-04.md), [ITERA-09](stories/itera-09.md), and [ITERA-10](stories/itera-10.md).
