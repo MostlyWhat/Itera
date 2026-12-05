@@ -8,6 +8,7 @@ use App\Http\Controllers\Areas\ProjectController;
 use App\Http\Controllers\Areas\SortingModeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Sprints\SprintController;
+use App\Http\Controllers\Sprints\SprintHistoryController;
 use App\Http\Controllers\Sprints\SprintReviewController;
 use App\Http\Controllers\Tasks\RecurrenceTemplateController;
 use App\Http\Controllers\Tasks\SubtaskController;
@@ -58,6 +59,8 @@ Route::prefix('{current_team}')
         // Sprints (ITERA-04)
         Route::get('sprints', [SprintController::class, 'index'])->name('sprints.index');
         Route::post('sprints', [SprintController::class, 'store'])->name('sprints.store');
+        // Sprint history (ITERA-11). Before sprints/{sprint}, so "history" is not a sprint id.
+        Route::get('sprints/history', SprintHistoryController::class)->name('sprints.history');
         Route::get('sprints/{sprint}', [SprintController::class, 'show'])->name('sprints.show');
         Route::patch('sprints/{sprint}', [SprintController::class, 'update'])->name('sprints.update');
         Route::post('sprints/{sprint}/tasks', [SprintController::class, 'addTask'])->name('sprints.tasks.store');
