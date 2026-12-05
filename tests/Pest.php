@@ -23,6 +23,12 @@ pest()->extend(TestCase::class)
 pest()->extend(TestCase::class)
     ->in('Unit');
 
+// Browser tests run real pages in Chromium through Playwright. They need
+// the built assets: run `pnpm run build` before `php artisan test`.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
+
 /*
 |--------------------------------------------------------------------------
 | Expectations

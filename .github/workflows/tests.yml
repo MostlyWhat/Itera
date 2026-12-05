@@ -45,6 +45,11 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      # The browser tests (tests/Browser, ITERA-12) run real pages in
+      # Chromium through Playwright. composer setup builds the assets first.
+      - name: Install Playwright Browsers
+        run: pnpm exec playwright install --with-deps chromium
+
       - name: Run CI Checks
         run: composer ci:check
 
