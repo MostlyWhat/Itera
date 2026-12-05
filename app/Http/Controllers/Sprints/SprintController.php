@@ -16,6 +16,7 @@ use App\Models\Subtask;
 use App\Models\Task;
 use App\Models\User;
 use App\Priority\TaskOrder;
+use App\Queries\TargetSuggestion;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -35,7 +36,7 @@ class SprintController extends Controller
     /**
      * List the Sprints of the current team, and the weeks that are free to plan.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, TargetSuggestion $suggestion): Response
     {
         $team = $request->user()->currentTeam;
         $sprints = $team->sprints()->with('commitments')->get();
@@ -43,6 +44,7 @@ class SprintController extends Controller
         return Inertia::render('sprints/Index', [
             'sprints' => $sprints->map(fn (Sprint $sprint) => $this->summary($sprint)),
             'freeWeeks' => $this->freeWeeks($sprints, $request->user()),
+            'suggestion' => $suggestion->forTeam($team),
         ]);
     }
 
@@ -69,7 +71,7 @@ class SprintController extends Controller
     /**
      * Show the plan of one Sprint, with the Tasks it can still take.
      */
-    public function show(Request $request, Sprint $sprint): Response
+    public function show(Request $request, Sprint $sprint, TargetSuggestion $suggestion): Response
     {
         Gate::authorize('view', $sprint);
 
@@ -96,6 +98,7 @@ class SprintController extends Controller
             'projects' => $sprint->isEditable() ? $this->projects($sprint) : [],
             'storyPointOptions' => StoryPoints::values(),
             'sortingLabel' => $request->user()->sorting_mode->label(),
+            'suggestion' => $sprint->isEditable() ? $suggestion->forTeam($sprint->team) : null,
         ]);
     }
 

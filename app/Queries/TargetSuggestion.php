@@ -4,11 +4,13 @@ namespace App\Queries;
 
 use App\Enums\SprintStatus;
 use App\Models\Sprint;
+use App\Models\Team;
 
 /**
  * A story point target for the next Sprint, from the points that the team
  * really completed (ITERA-10). It is the average of the completed points of
  * the last SPRINTS reviewed Sprints, up to and including the one under review.
+ * ITERA-11 uses the same average when the user plans a new Sprint.
  */
 class TargetSuggestion
 {
@@ -36,6 +38,26 @@ class TargetSuggestion
         return self::fromPoints(
             $earlier->prepend($completed ?? (int) $sprint->completed_points)->all(),
         );
+    }
+
+    /**
+     * The suggestion for a new Sprint of the team: the average of the last
+     * SPRINTS reviewed Sprints (ITERA-11). Null before the first review.
+     *
+     * @return array{points: int, sprints: int, average: float}|null
+     */
+    public function forTeam(Team $team): ?array
+    {
+        $points = $team->sprints()
+            ->where('status', SprintStatus::Completed->value)
+            ->whereNotNull('completed_points')
+            ->reorder('week_start', 'desc')
+            ->limit(self::SPRINTS)
+            ->pluck('completed_points')
+            ->map(fn ($points) => (int) $points)
+            ->all();
+
+        return self::fromPoints($points);
     }
 
     /**
