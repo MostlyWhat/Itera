@@ -47,7 +47,7 @@
         "tailwind-variants": "^3.3.1",
         "typescript": "^5.7.2",
         "vaul-svelte": "1.0.0-next.7",
-        "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0",
+        "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1",
         "vite-plus": "1.5.1"
     },
     "optionalDependencies": {
@@ -60,7 +60,7 @@
         "lightningcss-win32-x64-msvc": "^1.29.1"
     },
     "overrides": {
-        "vite": "npm:@voidzero-dev/vite-plus-core@1.4.0"
+        "vite": "npm:@voidzero-dev/vite-plus-core@1.5.1"
     },
     "packageManager": "pnpm@11.22.0"
 }
