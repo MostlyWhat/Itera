@@ -54,3 +54,29 @@ test('a computer opens a task in a side panel', function () {
         ->assertMissing('[data-vaul-drawer-direction="bottom"]')
         ->assertVisible('[data-slot="sheet-content"]');
 });
+
+test('a phone child page has a back button to its parent', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $team = $user->currentTeam->slug;
+    $sprint = $user->currentTeam->sprints()->first();
+
+    visit("/$team/sprints/{$sprint->id}")
+        ->on()->mobile()
+        ->assertSeeIn('header.mobile-bar', 'Sprints')
+        ->click('header.mobile-bar a[href$="/sprints"]')
+        ->wait(0.5)
+        ->assertPathIs("/$team/sprints");
+});
+
+test('the phone avatar opens the account sheet with the teams', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+
+    visit("/{$user->currentTeam->slug}/dashboard")
+        ->on()->mobile()
+        ->click('[aria-label="Open your account and teams"]')
+        ->wait(0.7)
+        ->assertSeeIn('[data-vaul-drawer-direction="bottom"]', $user->currentTeam->name)
+        ->assertSeeIn('[data-vaul-drawer-direction="bottom"]', 'Log out');
+});

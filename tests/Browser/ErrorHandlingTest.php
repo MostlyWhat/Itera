@@ -18,6 +18,7 @@ test('a request without a network shows a message and keeps the page', function 
     $this->actingAs($user);
 
     visit("/{$user->currentTeam->slug}/dashboard")
+        ->assertSee('Read chapter 7')
         ->offline()
         ->click('[aria-label="Move Read chapter 7 to In Progress"]')
         ->waitForText('Itera could not reach the server')

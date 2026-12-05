@@ -2,6 +2,7 @@
     import type { Snippet } from 'svelte';
     import AppContent from '@/components/AppContent.svelte';
     import AppHeader from '@/components/AppHeader.svelte';
+    import AppMobileBar from '@/components/AppMobileBar.svelte';
     import AppShell from '@/components/AppShell.svelte';
     import AppTabBar from '@/components/AppTabBar.svelte';
     import { Toaster } from '@/components/ui/sonner';
@@ -24,6 +25,7 @@
     >
         Skip to main content
     </a>
+    <AppMobileBar {breadcrumbs} />
     <AppHeader {breadcrumbs} />
     <!-- ITERA-12: the bottom padding keeps the last content above the phone tab bar. -->
     <AppContent

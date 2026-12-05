@@ -69,7 +69,8 @@
     ];
 </script>
 
-<header>
+<!-- ITERA-12: a phone uses AppMobileBar and AppTabBar in place of this header. -->
+<header class="hidden lg:block">
     <div class="border-b border-sidebar-border/80">
         <div class="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
             <Link href={dashboardUrl} class="flex items-center gap-x-2">

@@ -1,7 +1,5 @@
 <script lang="ts">
     import { Link, router } from '@inertiajs/svelte';
-    import Book from 'carbon-icons-svelte/lib/Book.svelte';
-    import LogoGithub from 'carbon-icons-svelte/lib/LogoGithub.svelte';
     import Logout from 'carbon-icons-svelte/lib/Logout.svelte';
     import Settings from 'carbon-icons-svelte/lib/Settings.svelte';
     import { mergeProps } from 'bits-ui';
@@ -45,26 +43,6 @@
                 <Settings />
                 Settings
             </Link>
-        {/snippet}
-    </DropdownMenuItem>
-</DropdownMenuGroup>
-<!-- ITERA-12: a phone has no header links, so the menu holds them. -->
-<DropdownMenuSeparator class="lg:hidden" />
-<DropdownMenuGroup class="lg:hidden">
-    <DropdownMenuItem>
-        {#snippet child({ props })}
-            <a {...props} href="https://github.com/MostlyWhat/Itera" target="_blank" rel="noopener noreferrer">
-                <LogoGithub />
-                Repository
-            </a>
-        {/snippet}
-    </DropdownMenuItem>
-    <DropdownMenuItem>
-        {#snippet child({ props })}
-            <a {...props} href="https://github.com/MostlyWhat/Itera#readme" target="_blank" rel="noopener noreferrer">
-                <Book />
-                Documentation
-            </a>
         {/snippet}
     </DropdownMenuItem>
 </DropdownMenuGroup>

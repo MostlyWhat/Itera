@@ -242,6 +242,27 @@
     }
 }
 
+/* ITERA-12: on a phone, Itera looks and acts like an app. No scrollbars, no
+   gray flash on a tap, no double-tap zoom delay, and no page bounce behind
+   the fixed bars. Text stays selectable. */
+@media (max-width: 1023px) {
+    html {
+        scrollbar-width: none;
+        overscroll-behavior-y: none;
+        -webkit-tap-highlight-color: transparent;
+        -webkit-text-size-adjust: 100%;
+        touch-action: manipulation;
+    }
+
+    * {
+        scrollbar-width: none;
+    }
+
+    *::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 /* Reduced motion: menus, popovers, and dialogs fade, but do not zoom, slide,
    spin, or blur. Opacity changes stay, because they help to follow the change. */
 @media (prefers-reduced-motion: reduce) {
