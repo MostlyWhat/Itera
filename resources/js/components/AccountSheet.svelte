@@ -6,7 +6,11 @@
     import ChevronRight from 'carbon-icons-svelte/lib/ChevronRight.svelte';
     import LogoGithub from 'carbon-icons-svelte/lib/LogoGithub.svelte';
     import Logout from 'carbon-icons-svelte/lib/Logout.svelte';
-    import Settings from 'carbon-icons-svelte/lib/Settings.svelte';
+    import CalendarSettings from 'carbon-icons-svelte/lib/CalendarSettings.svelte';
+    import ColorPalette from 'carbon-icons-svelte/lib/ColorPalette.svelte';
+    import Group from 'carbon-icons-svelte/lib/Group.svelte';
+    import Locked from 'carbon-icons-svelte/lib/Locked.svelte';
+    import UserAvatar from 'carbon-icons-svelte/lib/UserAvatar.svelte';
     import CreateTeamModal from '@/components/CreateTeamModal.svelte';
     import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
     import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
@@ -14,7 +18,11 @@
     import { switchTeam } from '@/lib/switch-team';
     import { toUrl } from '@/lib/utils';
     import { logout } from '@/routes';
+    import { edit as editAppearance } from '@/routes/appearance';
+    import { edit as editPlanning } from '@/routes/planning';
     import { edit as editProfile } from '@/routes/profile';
+    import { edit as editSecurity } from '@/routes/security';
+    import { index as teamsIndex } from '@/routes/teams';
     import type { Team, User } from '@/types';
 
     // ITERA-12: the account sheet of the phone app. The avatar in the top bar
@@ -28,6 +36,15 @@
     const teams = $derived((page.props.teams ?? []) as Team[]);
 
     let creating = $state(false);
+
+    // iOS Settings style: each row has a small colored icon.
+    const settingsRows = [
+        { title: 'Profile', href: editProfile(), icon: UserAvatar, tint: 'bg-primary' },
+        { title: 'Security', href: editSecurity(), icon: Locked, tint: 'bg-slate-500' },
+        { title: 'Teams', href: teamsIndex(), icon: Group, tint: 'bg-teal-600' },
+        { title: 'Appearance', href: editAppearance(), icon: ColorPalette, tint: 'bg-sky-600' },
+        { title: 'Planning', href: editPlanning(), icon: CalendarSettings, tint: 'bg-orange-600' },
+    ];
 
     const pick = (team: Team) => {
         open = false;
@@ -87,12 +104,25 @@
                 </div>
             </section>
 
+            <section aria-labelledby="account-settings" class="flex flex-col gap-1.5">
+                <h2 id="account-settings" class="px-4 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                    Settings
+                </h2>
+                <div class={group}>
+                    {#each settingsRows as item (item.title)}
+                        {@const Icon = item.icon}
+                        <Link href={toUrl(item.href)} class={row} onclick={() => (open = false)}>
+                            <span class="flex size-7 shrink-0 items-center justify-center rounded-md {item.tint} text-white">
+                                <Icon class="size-4" />
+                            </span>
+                            <span class="flex-1">{item.title}</span>
+                            <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
+                        </Link>
+                    {/each}
+                </div>
+            </section>
+
             <div class={group}>
-                <Link href={toUrl(editProfile())} class={row} onclick={() => (open = false)}>
-                    <Settings class="size-5 shrink-0 text-muted-foreground" />
-                    <span class="flex-1">Settings</span>
-                    <ChevronRight class="size-4 shrink-0 text-muted-foreground" />
-                </Link>
                 <a href="https://github.com/MostlyWhat/Itera" target="_blank" rel="noopener noreferrer" class={row}>
                     <LogoGithub class="size-5 shrink-0 text-muted-foreground" />
                     <span class="flex-1">Repository</span>

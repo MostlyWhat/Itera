@@ -113,3 +113,17 @@ test('a phone opens an action menu at the bottom of the screen', function () {
         ->assertSee('Edit project')
         ->assertScript('document.querySelector(\'[data-slot="dropdown-menu-content"]\').getBoundingClientRect().bottom > 790');
 });
+
+test('a phone settings page shows its name and a segmented control', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+
+    visit('/settings/planning')
+        ->on()->mobile()
+        ->assertSee('First day of the week')
+        ->assertAriaAttribute('nav[aria-label="Settings"] a[href$="/settings/planning"]', 'current', 'page')
+        ->assertScript('document.querySelector(\'nav[aria-label="Settings"] a[aria-current="page"]\').getBoundingClientRect().right <= 375')
+        ->click('nav[aria-label="Settings"] a[href$="/settings/profile"]')
+        ->wait(0.5)
+        ->assertPathIs('/settings/profile');
+});
