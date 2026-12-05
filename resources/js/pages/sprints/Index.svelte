@@ -21,7 +21,9 @@
     import InputError from '@/components/InputError.svelte';
     import PointsMeter from '@/components/sprints/PointsMeter.svelte';
     import ReviewReminder from '@/components/sprints/ReviewReminder.svelte';
-    import { Button } from '@/components/ui/button';
+    import TargetHint from '@/components/sprints/TargetHint.svelte';
+    import type { Suggestion } from '@/components/sprints/TargetHint.svelte';
+    import { Button, buttonVariants } from '@/components/ui/button';
     import { Input } from '@/components/ui/input';
     import {
         addDays,
@@ -31,7 +33,7 @@
         weekName,
     } from '@/lib/dates';
     import { cn } from '@/lib/utils';
-    import { show, store } from '@/routes/sprints';
+    import { history, show, store } from '@/routes/sprints';
 
     type SprintSummary = {
         id: number;
@@ -50,9 +52,11 @@
     let {
         sprints,
         freeWeeks,
+        suggestion,
     }: {
         sprints: SprintSummary[];
         freeWeeks: string[];
+        suggestion: Suggestion | null;
     } = $props();
 
     const team = $derived((page.props.currentTeam as Team).slug);
@@ -92,12 +96,15 @@
 <div class="flex flex-col gap-8 px-4 py-8 sm:py-10">
     <header class="flex flex-wrap items-center justify-between gap-4">
         <h1 class="type-title">Sprints</h1>
-        {#if freeWeeks.length > 0}
-            <Button onclick={() => (planning = true)}>
-                <Add class="size-4" />
-                Plan a sprint
-            </Button>
-        {/if}
+        <div class="flex flex-wrap items-center gap-2">
+            <Link href={history(team)} class={buttonVariants({ variant: 'outline' })}>History</Link>
+            {#if freeWeeks.length > 0}
+                <Button onclick={() => (planning = true)}>
+                    <Add class="size-4" />
+                    Plan a sprint
+                </Button>
+            {/if}
+        </div>
     </header>
 
     {#if waiting.length > 0}
@@ -155,7 +162,7 @@
                         <InputError message={errors.week_start} />
                     </fieldset>
 
-                    <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+                    <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem] sm:items-start">
                         <div class="flex flex-col gap-1.5">
                             <label
                                 for="sprint-goal"
@@ -184,11 +191,14 @@
                                 min={1}
                                 max={999}
                                 inputmode="numeric"
-                                placeholder="For example 13"
+                                placeholder={suggestion ? `For example ${suggestion.points}` : 'For example 13'}
                             />
                             <InputError message={errors.target_points} />
                         </div>
                     </div>
+                    {#if suggestion}
+                        <TargetHint {suggestion} inputId="sprint-target" />
+                    {/if}
 
                     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <Button type="button" variant="ghost" onclick={() => (planning = false)}>

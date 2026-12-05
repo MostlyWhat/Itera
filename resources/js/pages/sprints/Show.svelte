@@ -37,6 +37,8 @@
     import FormDialog from '@/components/FormDialog.svelte';
     import InputError from '@/components/InputError.svelte';
     import PointsMeter from '@/components/sprints/PointsMeter.svelte';
+    import TargetHint from '@/components/sprints/TargetHint.svelte';
+    import type { Suggestion } from '@/components/sprints/TargetHint.svelte';
     import { Button, buttonVariants } from '@/components/ui/button';
     import TaskDetailsDialog from '@/components/tasks/TaskDetailsDialog.svelte';
     import type { TaskDetails } from '@/components/tasks/TaskDetailsDialog.svelte';
@@ -88,6 +90,7 @@
         storyPointOptions,
         sortingLabel,
         retrospective,
+        suggestion,
     }: {
         sprint: {
             id: number;
@@ -109,6 +112,7 @@
         storyPointOptions: number[];
         sortingLabel: string;
         retrospective: { went_well: string | null; blockers: string | null; improve_next: string | null } | null;
+        suggestion: Suggestion | null;
     } = $props();
 
     // The answers of the sprint review, in the order of the review form.
@@ -629,6 +633,9 @@
                         class="w-32"
                     />
                     <InputError message={errors.target_points} />
+                    {#if suggestion}
+                        <TargetHint {suggestion} inputId="sprint-target" />
+                    {/if}
                 </div>
                 <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                     <Button type="button" variant="ghost" onclick={() => (editingGoal = false)}>
