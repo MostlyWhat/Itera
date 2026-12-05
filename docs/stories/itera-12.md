@@ -18,26 +18,29 @@
 
 ## Implemented features
 
-| Part           | Change                                                                                                                                                             |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Board          | On a phone, the three columns sit side by side and snap into place when you swipe. Column buttons above the board show the open column and move to a column.       |
-| Board keyboard | After a move with an arrow button, the focus stays on the card in its new column. On a phone, the board also shows the new column.                                 |
-| Touch          | The board arrow buttons grow to 40 px on a touch screen.                                                                                                           |
-| Skip link      | **Skip to main content** is the first Tab stop on each app page. It moves the focus to `<main>`.                                                                   |
-| Labels         | The app header and the phone top bar are `<header>` landmarks. The phone avatar button has the name "Open your account and teams".                                 |
-| Contrast       | The delete account box uses darker red text and the solid red button, so the text passes 4.5:1.                                                                    |
-| Error page     | `ErrorPage` shows 403, 404, 429, 500, and 503 in production, with the app style and a link to the dashboard or the home page. 429 and 5xx also show **Try again**. |
-| Expired page   | A 419 (old CSRF token) goes back to the page with the message "The page expired. Try again."                                                                       |
-| Network error  | A request that cannot reach the server shows "Itera could not reach the server. Check your connection, then try again." The page and the form values stay.         |
-| Health check   | `/up` also runs `select 1` on the database. It returns 500 when the database does not answer.                                                                      |
-| Phone top bar  | An iOS-style bar: a back button on child pages, the page title after the large title scrolls away, and the avatar. The computer header stays the same.             |
-| Tab bar        | On a phone, a tab bar at the bottom holds the five sections: This week, Projects, Priority, Sprints, Guide. It replaces the side menu.                             |
-| Account sheet  | The phone avatar opens a bottom sheet with the teams, **New team**, Settings, the project links, and **Log out**.                                                  |
-| Bottom sheets  | On a phone, every dialog, the task panel, and the project list open as bottom sheets with a grabber. Drag down or tap outside to close.                            |
-| Action sheets  | On a phone, the action menus, the select lists, and the date picker open at the bottom of the screen with a dim background.                                        |
-| Phone layouts  | Task rows put the date and the points under the title. The review banner, the review numbers, the project facts, and the settings links fit a 375 px screen.       |
-| App feel       | On a phone: no scrollbars, no tap flash, no page bounce, a theme color for the browser bar, and the home screen app tags.                                          |
-| Browser tests  | Pest browser tests with Playwright: `tests/Browser`, 37 tests.                                                                                                     |
+| Part           | Change                                                                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Board          | On a phone, the three columns sit side by side and snap into place when you swipe. Column buttons above the board show the open column and move to a column.               |
+| Board keyboard | After a move with an arrow button, the focus stays on the card in its new column. On a phone, the board also shows the new column.                                         |
+| Touch          | The board arrow buttons grow to 40 px on a touch screen.                                                                                                                   |
+| Skip link      | **Skip to main content** is the first Tab stop on each app page. It moves the focus to `<main>`.                                                                           |
+| Labels         | The app header and the phone top bar are `<header>` landmarks. The phone avatar button has the name "Open your account and teams".                                         |
+| Contrast       | The delete account box uses darker red text and the solid red button, so the text passes 4.5:1.                                                                            |
+| Error page     | `ErrorPage` shows 403, 404, 429, 500, and 503 in production, with the app style and a link to the dashboard or the home page. 429 and 5xx also show **Try again**.         |
+| Expired page   | A 419 (old CSRF token) goes back to the page with the message "The page expired. Try again."                                                                               |
+| Network error  | A request that cannot reach the server shows "Itera could not reach the server. Check your connection, then try again." The page and the form values stay.                 |
+| Health check   | `/up` also runs `select 1` on the database. It returns 500 when the database does not answer.                                                                              |
+| Phone top bar  | An iOS-style bar: a back button on child pages, the page title after the large title scrolls away, and the avatar. The computer header stays the same.                     |
+| Tab bar        | On a phone, a tab bar at the bottom holds the five sections: This week, Projects, Priority, Sprints, Guide. It replaces the side menu.                                     |
+| Account sheet  | The phone avatar opens a bottom sheet with the teams, **New team**, Settings, the project links, and **Log out**.                                                          |
+| Bottom sheets  | On a phone, every dialog, the task panel, and the project list open as bottom sheets with a grabber. Drag down or tap outside to close.                                    |
+| Action sheets  | On a phone, the action menus, the select lists, and the date picker open at the bottom of the screen with a dim background.                                                |
+| Phone layouts  | Task rows put the date and the points under the title. The review banner, the review numbers, the project facts, and the settings links fit a 375 px screen.               |
+| Settings       | On a phone: a large title with the page name, a segmented control that scrolls sideways, and each block in an inset card. The account sheet lists the five settings pages. |
+| Sign-in pages  | On a phone: no week lines, 48 px inputs and buttons with round corners, and 16 px input text, so iOS does not zoom.                                                        |
+| Home page      | On a phone: a sticky translucent header, full-width buttons, the week steps in one card, and less empty space between sections.                                            |
+| App feel       | On a phone: no scrollbars, no tap flash, no page bounce, a theme color for the browser bar, and the home screen app tags.                                                  |
+| Browser tests  | Pest browser tests with Playwright: `tests/Browser`, 38 tests.                                                                                                             |
 
 ## How it works
 
@@ -55,19 +58,19 @@
 
 ## Tests
 
-| File                                               | What it checks                                                                                  |
-| -------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `tests/Browser/ResponsiveTest.php`                 | 8 main pages at phone and computer size, the phone board, the column buttons, a move on a phone |
-| `tests/Browser/AccessibilityTest.php`              | axe on 16 pages, the skip link, a keyboard sign-in, a keyboard card move, names for controls    |
-| `tests/Browser/ErrorHandlingTest.php`              | The error page in a browser, the network message, `/up`                                         |
-| `tests/Browser/MobileNavigationTest.php`           | The tab bar, the back button, the account sheet, the bottom sheets, and the action menu         |
-| `resources/js/lib/main-nav.test.ts`                | The five sections and the current-tab rule                                                      |
-| `tests/Feature/Errors/ErrorPageTest.php`           | 403, 404, 500, 503, 419, JSON errors, and the detailed page in local                            |
-| `tests/Feature/Errors/HealthCheckTest.php`         | `/up` with a working and a broken database                                                      |
-| `tests/Unit/Listeners/CheckDatabaseHealthTest.php` | The listener alone                                                                              |
-| `tests/Unit/ArchitectureTest.php`                  | Listeners have `handle()` and do not use `App\Http`                                             |
-| `resources/js/pages/ErrorPage.test.ts`             | The text of each status, **Try again**, and the link for a signed-in user                       |
-| `resources/js/lib/request-errors.test.ts`          | The network error message                                                                       |
+| File                                               | What it checks                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `tests/Browser/ResponsiveTest.php`                 | 8 main pages at phone and computer size, the phone board, the column buttons, a move on a phone   |
+| `tests/Browser/AccessibilityTest.php`              | axe on 16 pages, the skip link, a keyboard sign-in, a keyboard card move, names for controls      |
+| `tests/Browser/ErrorHandlingTest.php`              | The error page in a browser, the network message, `/up`                                           |
+| `tests/Browser/MobileNavigationTest.php`           | The tab bar, the back button, the account sheet, the bottom sheets, the action menu, and settings |
+| `resources/js/lib/main-nav.test.ts`                | The five sections and the current-tab rule                                                        |
+| `tests/Feature/Errors/ErrorPageTest.php`           | 403, 404, 500, 503, 419, JSON errors, and the detailed page in local                              |
+| `tests/Feature/Errors/HealthCheckTest.php`         | `/up` with a working and a broken database                                                        |
+| `tests/Unit/Listeners/CheckDatabaseHealthTest.php` | The listener alone                                                                                |
+| `tests/Unit/ArchitectureTest.php`                  | Listeners have `handle()` and do not use `App\Http`                                               |
+| `resources/js/pages/ErrorPage.test.ts`             | The text of each status, **Try again**, and the link for a signed-in user                         |
+| `resources/js/lib/request-errors.test.ts`          | The network error message                                                                         |
 
 Run them: `pnpm run build`, then `php artisan test --testsuite=Browser` and `php artisan test --filter="ErrorPage|HealthCheck|CheckDatabaseHealth"`, and `pnpm run test`
 
