@@ -80,3 +80,36 @@ test('the phone avatar opens the account sheet with the teams', function () {
         ->assertSeeIn('[data-vaul-drawer-direction="bottom"]', $user->currentTeam->name)
         ->assertSeeIn('[data-vaul-drawer-direction="bottom"]', 'Log out');
 });
+
+test('a phone opens a dialog as a bottom sheet and a computer keeps the dialog', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $team = $user->currentTeam->slug;
+
+    visit("/$team/sprints")
+        ->on()->mobile()
+        ->click('Plan a sprint')
+        ->wait(0.7)
+        ->assertVisible('[data-vaul-drawer-direction="bottom"][data-slot="dialog-content"]')
+        ->assertScript('document.querySelector(\'[data-slot="dialog-content"]\').getBoundingClientRect().bottom', 812);
+
+    visit("/$team/sprints")
+        ->on()->desktop()
+        ->click('Plan a sprint')
+        ->wait(0.7)
+        ->assertVisible('[data-slot="dialog-content"]')
+        ->assertMissing('[data-vaul-drawer-direction="bottom"]');
+});
+
+test('a phone opens an action menu at the bottom of the screen', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $project = $user->currentTeam->areas()->first()->projects()->first();
+
+    visit("/{$user->currentTeam->slug}/projects/{$project->id}")
+        ->on()->mobile()
+        ->click('[aria-label="Actions for Biology 101"]')
+        ->wait(0.5)
+        ->assertSee('Edit project')
+        ->assertScript('document.querySelector(\'[data-slot="dropdown-menu-content"]\').getBoundingClientRect().bottom > 790');
+});
