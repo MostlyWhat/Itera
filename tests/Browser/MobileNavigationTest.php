@@ -1,0 +1,56 @@
+<?php
+
+// ITERA-12: a phone uses a tab bar at the bottom and bottom sheets, as in iOS
+// apps. A computer keeps the header links and the side panels.
+
+test('a phone shows the five sections in a tab bar at the bottom', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $team = $user->currentTeam->slug;
+
+    visit("/$team/sprints/history")
+        ->on()->mobile()
+        ->assertVisible('nav[aria-label="Sections"]')
+        ->assertScript('document.querySelectorAll(\'nav[aria-label="Sections"] a\').length', 5)
+        ->assertScript('document.querySelector(\'nav[aria-label="Sections"]\').getBoundingClientRect().bottom', 812)
+        ->assertAriaAttribute('nav[aria-label="Sections"] a[href$="/sprints"]', 'current', 'page')
+        ->click('nav[aria-label="Sections"] a[href$="/priority"]')
+        ->wait(0.5)
+        ->assertPathIs("/$team/priority");
+});
+
+test('a computer has no tab bar', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+
+    visit("/{$user->currentTeam->slug}/dashboard")
+        ->on()->desktop()
+        ->assertMissing('nav[aria-label="Sections"]');
+});
+
+test('a phone opens a task in a bottom sheet', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $project = $user->currentTeam->areas()->first()->projects()->first();
+
+    visit("/{$user->currentTeam->slug}/projects/{$project->id}")
+        ->on()->mobile()
+        ->click('main ul > li:nth-child(2) .wrap-break-word')
+        ->wait(0.7)
+        ->assertVisible('[data-vaul-drawer-direction="bottom"]')
+        ->assertSeeIn('[data-vaul-drawer-direction="bottom"]', 'Edit task')
+        ->assertScript('document.querySelector(\'[data-vaul-drawer-direction="bottom"]\').getBoundingClientRect().bottom', 812);
+});
+
+test('a computer opens a task in a side panel', function () {
+    $user = studentWithAPlannedWeek();
+    $this->actingAs($user);
+    $project = $user->currentTeam->areas()->first()->projects()->first();
+
+    visit("/{$user->currentTeam->slug}/projects/{$project->id}")
+        ->on()->desktop()
+        ->click('main ul > li:nth-child(2) .wrap-break-word')
+        ->wait(0.7)
+        ->assertMissing('[data-vaul-drawer-direction="bottom"]')
+        ->assertVisible('[data-slot="sheet-content"]');
+});

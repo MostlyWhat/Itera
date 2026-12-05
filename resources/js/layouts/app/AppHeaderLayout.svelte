@@ -3,6 +3,7 @@
     import AppContent from '@/components/AppContent.svelte';
     import AppHeader from '@/components/AppHeader.svelte';
     import AppShell from '@/components/AppShell.svelte';
+    import AppTabBar from '@/components/AppTabBar.svelte';
     import { Toaster } from '@/components/ui/sonner';
     import type { BreadcrumbItem } from '@/types';
 
@@ -24,8 +25,15 @@
         Skip to main content
     </a>
     <AppHeader {breadcrumbs} />
-    <AppContent variant="header" id="main-content" tabindex={-1} class="outline-none">
+    <!-- ITERA-12: the bottom padding keeps the last content above the phone tab bar. -->
+    <AppContent
+        variant="header"
+        id="main-content"
+        tabindex={-1}
+        class="pb-[calc(3.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
+    >
         {@render children?.()}
     </AppContent>
-    <Toaster />
+    <AppTabBar />
+    <Toaster mobileOffset={{ bottom: 'calc(4.5rem + env(safe-area-inset-bottom))' }} />
 </AppShell>
