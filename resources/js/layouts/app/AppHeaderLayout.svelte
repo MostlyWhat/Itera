@@ -16,8 +16,15 @@
 </script>
 
 <AppShell variant="header">
+    <!-- ITERA-12: the first Tab stop moves past the navigation to the page. -->
+    <a
+        href="#main-content"
+        class="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+        Skip to main content
+    </a>
     <AppHeader {breadcrumbs} />
-    <AppContent variant="header">
+    <AppContent variant="header" id="main-content" tabindex={-1} class="outline-none">
         {@render children?.()}
     </AppContent>
     <Toaster />

@@ -1,5 +1,13 @@
 <?php
 
+use App\Enums\StoryPoints;
+use App\Enums\TaskStatus;
+use App\Models\Area;
+use App\Models\Project;
+use App\Models\Sprint;
+use App\Models\SprintCommitment;
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -55,7 +63,34 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * A student with one Area, one Project, and a Sprint for this week with
+ * tasks in each board column. The browser tests use it (ITERA-12).
+ */
+function studentWithAPlannedWeek(): User
 {
-    // ..
+    $user = User::factory()->create(['name' => 'Mali Student']);
+    $area = Area::factory()->for($user->currentTeam)->create(['name' => 'University']);
+    $project = Project::factory()->for($area)->create(['name' => 'Biology 101']);
+    $sprint = Sprint::factory()->for($user->currentTeam)->create(['goal' => 'Hand in the lab report']);
+
+    $tasks = [
+        ['Write the method section', TaskStatus::Todo, StoryPoints::Five],
+        ['Read chapter 7', TaskStatus::Todo, StoryPoints::Two],
+        ['Make the group slides', TaskStatus::InProgress, StoryPoints::Three],
+        ['Study for the quiz', TaskStatus::Done, StoryPoints::Three],
+    ];
+
+    foreach ($tasks as [$title, $status, $points]) {
+        $task = Task::factory()->for($project)->create([
+            'title' => $title,
+            'status' => $status,
+            'story_points' => $points,
+            'due_date' => today()->addDays(3),
+        ]);
+
+        SprintCommitment::factory()->for($sprint)->for($task)->create();
+    }
+
+    return $user;
 }
