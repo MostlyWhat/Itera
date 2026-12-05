@@ -1,5 +1,6 @@
 <script lang="ts">
     import type { Snippet } from 'svelte';
+    import type { HTMLAttributes } from 'svelte/elements';
     import { SidebarInset } from '@/components/ui/sidebar';
     import { cn } from '@/lib/utils';
     import type { AppVariant } from '@/types';
@@ -8,7 +9,8 @@
         variant = 'sidebar',
         class: className = '',
         children,
-    }: {
+        ...rest
+    }: HTMLAttributes<HTMLElement> & {
         variant?: AppVariant;
         class?: string;
         children?: Snippet;
@@ -16,7 +18,7 @@
 </script>
 
 {#if variant === 'sidebar'}
-    <SidebarInset class={className}>
+    <SidebarInset class={className} {...rest}>
         {@render children?.()}
     </SidebarInset>
 {:else}
@@ -25,6 +27,7 @@
             'mx-auto flex h-full w-full max-w-7xl flex-1 flex-col gap-4 rounded-xl',
             className,
         )}
+        {...rest}
     >
         {@render children?.()}
     </main>

@@ -115,7 +115,7 @@
     ];
 </script>
 
-<div>
+<header>
     <div class="border-b border-sidebar-border/80">
         <div class="mx-auto flex h-16 items-center px-4 md:max-w-7xl">
             <div class="lg:hidden">
@@ -127,6 +127,7 @@
                                 variant="ghost"
                                 size="icon"
                                 class="mr-2 h-9 w-9"
+                                aria-label="Open the navigation menu"
                             >
                                 <Menu class="h-5 w-5" />
                             </Button>
@@ -301,4 +302,4 @@
             </div>
         </div>
     {/if}
-</div>
+</header>

@@ -49,6 +49,11 @@ arch('app actions do their work in handle()')
     ->toHaveMethod('handle')
     ->ignoring(['App\Actions\Fortify', 'App\Actions\Tasks\CreateWeeklyTasks']);
 
+arch('event listeners do their work in handle() (ITERA-12)')
+    ->expect('App\Listeners')
+    ->classes()
+    ->toHaveMethod('handle');
+
 arch('the domain layers do not depend on the HTTP layer')
-    ->expect(['App\Actions', 'App\Queries', 'App\Priority', 'App\Models', 'App\Enums'])
+    ->expect(['App\Actions', 'App\Queries', 'App\Priority', 'App\Models', 'App\Enums', 'App\Listeners'])
     ->not->toUse('App\Http');
