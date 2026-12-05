@@ -40,23 +40,24 @@
 {#if !hidden}
     <aside
         aria-label="Sprint review"
-        class="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border border-primary/30 bg-primary/5 py-3 pr-2 pl-4"
+        class="flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 py-3 pr-2 pl-4 sm:items-center"
     >
-        <Result class="size-5 shrink-0 text-primary" aria-hidden="true" />
-        <p class="min-w-0 flex-1 text-sm text-pretty">
-            <span class="font-medium">Review the sprint of {formatWeekRange(sprint.weekStart, sprint.weekEnd)}.</span>
-            <span class="text-muted-foreground">
-                See your points, write a short retrospective, and decide on unfinished tasks.
-                {#if sprint.waiting > 1}{sprint.waiting - 1} more {sprint.waiting === 2 ? 'sprint waits' : 'sprints wait'} after it.{/if}
-            </span>
-        </p>
-        <div class="flex shrink-0 items-center gap-1">
-            <Link href={reviewSprint({ current_team: team, sprint: sprint.id })} class={buttonVariants({ size: 'sm' })}>
+        <Result class="mt-0.5 size-5 shrink-0 text-primary sm:mt-0" aria-hidden="true" />
+        <!-- ITERA-12: on a phone the button goes under the text, so the text keeps the full width. -->
+        <div class="flex min-w-0 flex-1 flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+            <p class="min-w-0 flex-1 text-sm text-pretty">
+                <span class="font-medium">Review the sprint of {formatWeekRange(sprint.weekStart, sprint.weekEnd)}.</span>
+                <span class="text-muted-foreground">
+                    See your points, write a short retrospective, and decide on unfinished tasks.
+                    {#if sprint.waiting > 1}{sprint.waiting - 1} more {sprint.waiting === 2 ? 'sprint waits' : 'sprints wait'} after it.{/if}
+                </span>
+            </p>
+            <Link href={reviewSprint({ current_team: team, sprint: sprint.id })} class={buttonVariants({ size: 'sm', class: 'shrink-0' })}>
                 Review now
             </Link>
-            <Button variant="ghost" size="icon" class="size-8 text-muted-foreground" aria-label="Remind me later" onclick={later}>
-                <Close class="size-4" />
-            </Button>
         </div>
+        <Button variant="ghost" size="icon" class="-mt-1 size-8 shrink-0 text-muted-foreground sm:mt-0" aria-label="Remind me later" onclick={later}>
+            <Close class="size-4" />
+        </Button>
     </aside>
 {/if}

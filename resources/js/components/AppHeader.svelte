@@ -222,7 +222,7 @@
                 </NavigationMenu>
             </div>
 
-            <div class="ml-auto flex items-center space-x-2">
+            <div class="ml-auto flex min-w-0 items-center gap-1 sm:gap-2">
                 <div class="relative flex items-center space-x-1">
                     <div class="hidden space-x-1 lg:flex">
                         {#each rightNavItems as item (toUrl(item.href))}
@@ -256,6 +256,9 @@
                     </div>
                 </div>
 
+                <!-- ITERA-12: the team comes first, so the avatar sits at the right edge, as in most apps. -->
+                <TeamSwitcher inHeader={true} />
+
                 <DropdownMenu>
                     <DropdownMenuTrigger>
                         {#snippet child({ props })}
@@ -287,8 +290,6 @@
                         <UserMenuContent user={auth.user} />
                     </DropdownMenuContent>
                 </DropdownMenu>
-
-                <TeamSwitcher inHeader={true} />
             </div>
         </div>
     </div>

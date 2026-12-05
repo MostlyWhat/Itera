@@ -137,28 +137,29 @@
 
         <section aria-labelledby="results" class="flex flex-col gap-3">
             <h2 id="results" class="sr-only">Results</h2>
-            <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border sm:grid-cols-3">
-                <div class="flex flex-col gap-1 bg-card px-4 py-4">
+            <!-- ITERA-12: three columns on a phone too. The unit goes under the number. -->
+            <dl class="grid grid-cols-3 gap-px overflow-hidden rounded-lg border border-border bg-border">
+                <div class="flex flex-col gap-1 bg-card px-3 py-3 sm:px-4 sm:py-4">
                     <dt class="text-xs text-muted-foreground">Committed</dt>
-                    <dd class="tabular-nums">
+                    <dd class="flex flex-col tabular-nums sm:block">
                         <span class="text-2xl font-semibold">{sprint.committedPoints}</span>
-                        <span class="text-sm text-muted-foreground">
+                        <span class="text-xs text-muted-foreground sm:text-sm">
                             {sprint.targetPoints === null ? 'points' : `of ${sprint.targetPoints} target`}
                         </span>
                     </dd>
                 </div>
-                <div class="flex flex-col gap-1 bg-card px-4 py-4">
+                <div class="flex flex-col gap-1 bg-card px-3 py-3 sm:px-4 sm:py-4">
                     <dt class="text-xs text-muted-foreground">Completed</dt>
-                    <dd class="tabular-nums">
+                    <dd class="flex flex-col tabular-nums sm:block">
                         <span class="text-2xl font-semibold">{sprint.completedPoints}</span>
-                        <span class="text-sm text-muted-foreground">points, {percent}%</span>
+                        <span class="text-xs text-muted-foreground sm:text-sm">points, {percent}%</span>
                     </dd>
                 </div>
-                <div class="col-span-2 flex flex-col gap-1 bg-card px-4 py-4 sm:col-span-1">
+                <div class="flex flex-col gap-1 bg-card px-3 py-3 sm:px-4 sm:py-4">
                     <dt class="text-xs text-muted-foreground">Tasks done</dt>
-                    <dd class="tabular-nums">
+                    <dd class="flex flex-col tabular-nums sm:block">
                         <span class="text-2xl font-semibold">{done.length}</span>
-                        <span class="text-sm text-muted-foreground">of {taskCount}</span>
+                        <span class="text-xs text-muted-foreground sm:text-sm">of {taskCount}</span>
                     </dd>
                 </div>
             </dl>
@@ -272,7 +273,7 @@
                 </p>
             </div>
             <div class="flex flex-col gap-4 rounded-lg border border-border bg-card px-4 py-4">
-                <dl class="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
+                <dl class="grid grid-cols-3 gap-4 text-sm">
                     <div class="flex flex-col gap-0.5">
                         <dt class="text-xs text-muted-foreground">Suggested</dt>
                         <dd class="tabular-nums">
@@ -293,7 +294,7 @@
                             {/if}
                         </dd>
                     </div>
-                    <div class="col-span-2 flex flex-col gap-0.5 sm:col-span-1">
+                    <div class="flex flex-col gap-0.5">
                         <dt class="text-xs text-muted-foreground">Planned</dt>
                         <dd class="tabular-nums">
                             <span class="text-lg font-semibold">{nextPlanned}</span> points
