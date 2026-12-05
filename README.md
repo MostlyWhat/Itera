@@ -12,7 +12,7 @@ Live app: <https://itera.wasmer.app>
 - Inertia 3, Svelte 5, TypeScript
 - Tailwind CSS 4, shadcn-svelte, Vite+
 - PostgreSQL in production, SQLite for local development
-- Pest for PHP tests, Vitest and Testing Library for frontend tests, pnpm for JavaScript packages
+- Pest for PHP tests, Vitest and Testing Library for frontend tests, Pest browser tests with Playwright, pnpm for JavaScript packages
 - Wasmer Edge for hosting, GitHub Actions for CI/CD
 
 ## Quick start
@@ -47,6 +47,6 @@ Both ways add a local admin account. See [Development](docs/development.md#local
 | [Architecture](docs/architecture.md)   | Layers, the path of one request, team scoping, design patterns           |
 | [User stories](docs/stories/README.md) | Each Jira story: criteria, features, how it works, tests, consequences   |
 | [Data model](docs/data-model.md)       | Entity diagram and the rules that the schema keeps                       |
-| [Testing](docs/testing.md)             | Feature, unit, architecture, and frontend tests, coverage                |
+| [Testing](docs/testing.md)             | Feature, unit, architecture, frontend, and browser tests, coverage       |
 | [Development](docs/development.md)     | Local setup, Docker, admin login, commands, commit hooks, commit markers |
 | [Deployment](docs/deployment.md)       | Wasmer Edge, CI/CD, secrets, database, email, logs, rollback             |

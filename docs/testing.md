@@ -1,12 +1,13 @@
 # Testing
 
-Itera has three test levels. Each [user story](stories/README.md) lists the tests that prove its acceptance criteria.
+Itera has four test levels. Each [user story](stories/README.md) lists the tests that prove its acceptance criteria.
 
 | Level    | Tool                      | Folder                      | What it checks                                                          |
 | -------- | ------------------------- | --------------------------- | ----------------------------------------------------------------------- |
 | Feature  | Pest                      | `tests/Feature`             | One HTTP request: the response, the Inertia props, the database, access |
 | Unit     | Pest                      | `tests/Unit`                | One class alone, with no database                                       |
 | Frontend | Vitest (`vp test`), jsdom | `resources/js/**/*.test.ts` | Helpers and Svelte components                                           |
+| Browser  | Pest, Playwright          | `tests/Browser`             | Real pages in Chromium: phone and computer sizes, keyboard, axe         |
 
 ## Commands
 
@@ -14,6 +15,7 @@ Itera has three test levels. Each [user story](stories/README.md) lists the test
 | ---------------------------------------- | --------------------------------------------------------- |
 | `php artisan test --compact`             | Runs all PHP tests                                        |
 | `php artisan test --testsuite=Unit`      | Runs only the PHP unit tests                              |
+| `php artisan test --testsuite=Browser`   | Runs only the browser tests                               |
 | `php artisan test --filter=SprintReview` | Runs the PHP tests whose name matches                     |
 | `pnpm run test`                          | Runs the frontend tests one time                          |
 | `pnpm run test:watch`                    | Runs the frontend tests again after each change           |
@@ -77,7 +79,8 @@ To open the app in the same image, see [Development](development.md#docker).
 - Each class in `App\Priority` implements `TaskOrder`.
 - Each class in `App\Actions` has `handle()`, except the Fortify actions and `CreateWeeklyTasks`.
 - Controllers, form requests, models, and policies extend the correct base class or use the correct suffix.
-- Actions, queries, sorting, models, and enums do not use `App\Http`.
+- Each class in `App\Listeners` has `handle()`.
+- Actions, queries, sorting, models, enums, and listeners do not use `App\Http`.
 
 ## Frontend tests
 
@@ -98,6 +101,30 @@ Write a test next to the file that it tests, for example `lib/dates.ts` and `lib
 | A click or a key press   | `const user = userEvent.setup()`, then `await user.click(...)`.                                                     |
 
 Always put the props under `props`. A prop with the name of a Svelte mount option, such as `target`, fails otherwise.
+
+## Browser tests
+
+The browser tests use the [Pest browser plugin](https://pestphp.com/docs/browser-testing) and Playwright. Each test starts the app in the test process and opens it in Chromium. The tests use the same factories and `RefreshDatabase` as the feature tests.
+
+Before the first run on a computer:
+
+1. Install the JavaScript packages: `pnpm install`.
+2. Install Chromium for Playwright: `pnpm exec playwright install chromium`.
+3. Build the assets: `pnpm run build`. Build again after each frontend change, because the tests use `public/build`.
+
+| File                    | What it checks                                                                                                                                                            |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ResponsiveTest.php`    | 8 main pages on a phone and a computer: no JavaScript errors and no sideways scroll. The board on each size                                                               |
+| `AccessibilityTest.php` | axe at all levels on 12 signed-in pages (phone and computer) and 4 guest pages, the skip link, a keyboard sign-in, a keyboard card move, and names for buttons and inputs |
+| `ErrorHandlingTest.php` | The error page in a browser, the message when the network is off, and `/up`                                                                                               |
+
+- `studentWithAPlannedWeek()` in `tests/Pest.php` makes a user with an Area, a Project, and a Sprint with tasks in each board column.
+- `visit($path)->on()->mobile()` opens the page at phone size. `->on()->desktop()` opens it at computer size.
+- Find an element with an explicit selector, such as `[aria-label="..."]` or `#email`. A plain word is read as page text.
+- A failed test saves a screenshot in `tests/Browser/Screenshots`. Git ignores this folder.
+- `phpunit.xml` sets `memory_limit` to 512M, because the browser tests serve the built assets in the same PHP process.
+
+CI installs Chromium with `pnpm exec playwright install --with-deps chromium` before the tests.
 
 ## Coverage
 
