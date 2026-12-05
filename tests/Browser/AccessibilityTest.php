@@ -42,10 +42,17 @@ test('the first Tab stop skips to the main content', function () {
     $user = studentWithAPlannedWeek();
     $this->actingAs($user);
 
+    $firstTabStop = <<<'JS'
+        [...document.querySelectorAll('a[href], button, input, select, textarea, [tabindex]')]
+            .find((el) => el.tabIndex >= 0 && !el.disabled)
+            ?.getAttribute('href')
+    JS;
+
     visit("/{$user->currentTeam->slug}/dashboard")
-        ->keys('#app', 'Tab')
-        ->assertScript('document.activeElement.textContent.trim()', 'Skip to main content')
-        ->assertVisible('a[href="#main-content"]')
+        ->assertScript($firstTabStop, '#main-content')
+        // The link is hidden until it has the focus.
+        ->assertScript('document.querySelector("a[href=\'#main-content\']").getBoundingClientRect().width', 1)
+        ->assertScript('(() => { const link = document.querySelector("a[href=\'#main-content\']"); link.focus(); return link.getBoundingClientRect().width > 100; })()')
         ->keys('a[href="#main-content"]', 'Enter')
         ->assertScript('document.activeElement.id', 'main-content');
 });
