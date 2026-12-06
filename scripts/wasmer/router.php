@@ -16,6 +16,38 @@ $publicPath = __DIR__.'/public';
 $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 
 if ($uri !== '/' && ! str_contains($uri, '..') && is_file($publicPath.$uri)) {
+    // Vite assets have a content hash in the file name, so a browser can keep
+    // them for one year. stage.sh writes a gzip copy of each text asset. Send
+    // that copy to a browser that accepts gzip, so the download is smaller.
+    if (str_starts_with($uri, '/build/')) {
+        $types = [
+            'js' => 'text/javascript; charset=utf-8',
+            'css' => 'text/css; charset=utf-8',
+            'svg' => 'image/svg+xml',
+            'json' => 'application/json',
+            'woff2' => 'font/woff2',
+        ];
+        $extension = strtolower(pathinfo($uri, PATHINFO_EXTENSION));
+        $file = $publicPath.$uri;
+        $gzip = str_contains($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip') && is_file($file.'.gz');
+
+        if (isset($types[$extension])) {
+            header('Content-Type: '.$types[$extension]);
+            header('Cache-Control: public, max-age=31536000, immutable');
+            header('Vary: Accept-Encoding');
+
+            if ($gzip) {
+                $file .= '.gz';
+                header('Content-Encoding: gzip');
+            }
+
+            header('Content-Length: '.filesize($file));
+            readfile($file);
+
+            return true;
+        }
+    }
+
     return false;
 }
 
