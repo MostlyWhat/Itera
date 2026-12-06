@@ -21,6 +21,21 @@ Two workflows run the pipeline:
 
 The `Deploy to Wasmer Edge` job starts after the tests pass. It never runs for a pull request. One production deployment runs at a time.
 
+### Why the pipeline is automated
+
+| Benefit                             | How the pipeline gives it                                                                                                                                     |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A broken change cannot merge        | The ruleset on `main` requires the `Tests` check. A pull request runs format, lint, types, PHPStan, all PHP tests, the frontend tests, and the browser tests. |
+| Each release is tested              | `deploy.yml` calls `tests.yml` again on `main`, so the merge result is tested before the deploy, not only the pull request branch.                            |
+| No manual steps, no forgotten steps | The same script builds, stages, migrates, deploys, and checks each release. A release does not depend on one person's computer.                               |
+| A bad release stops early           | `wait-for-deploy.sh` waits for `/up` to return 200 from the new version. `/up` checks the database, so a broken release fails the job, not the first user.    |
+| Coverage stays high                 | The coverage step fails below 95 %, so new code comes with tests.                                                                                             |
+| Secrets stay out of the code        | `WASMER_TOKEN` is a GitHub secret, and `APP_KEY` and the mail key are Wasmer secrets. Actions are pinned to a commit SHA, and checkout keeps no credentials.  |
+| Fast feedback                       | pnpm packages come from the Actions cache. One job runs all checks, so a pull request shows one clear result.                                                 |
+| Safe releases                       | One production deployment runs at a time (`concurrency`), and a running deployment is never cancelled.                                                        |
+
+When a job fails, see [Troubleshooting](troubleshooting.md#deployment).
+
 ### Branch ruleset
 
 A ruleset on `main` requires a pull request and the `Tests` check before a merge. To set it up, see [Set up the branch ruleset](#set-up-the-branch-ruleset).
