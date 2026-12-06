@@ -41,6 +41,7 @@
         "jsdom": "^31.0.1",
         "layerchart": "^2.10.1",
         "paneforge": "^1.0.2",
+        "playwright": "^1.65.2",
         "shadcn-svelte": "1.8.1",
         "shiki": "^3.23.0",
         "svelte-check": "^4.1.4",

@@ -1,20 +1,15 @@
 <script lang="ts">
     import ListBulleted from 'carbon-icons-svelte/lib/ListBulleted.svelte';
     import type { Snippet } from 'svelte';
+    import AdaptiveSheet from '@/components/AdaptiveSheet.svelte';
     import ProjectRail, {
         type ProjectNavigation,
     } from '@/components/projects/ProjectRail.svelte';
     import { Button } from '@/components/ui/button';
-    import {
-        Sheet,
-        SheetContent,
-        SheetHeader,
-        SheetTitle,
-        SheetTrigger,
-    } from '@/components/ui/sheet';
 
     // The frame of the Projects pages: the project list on the left on wide
-    // screens, and in a sheet behind one button on narrow screens.
+    // screens, and in a sheet behind one button on narrow screens. A phone gets
+    // a bottom sheet (ITERA-12).
     let {
         navigation,
         team,
@@ -36,27 +31,22 @@
     </aside>
 
     <div class="lg:hidden">
-        <Sheet bind:open={sheetOpen}>
-            <SheetTrigger>
-                {#snippet child({ props })}
-                    <Button {...props} variant="outline" size="sm" class="gap-2">
-                        <ListBulleted class="size-4" />
-                        All projects
-                    </Button>
-                {/snippet}
-            </SheetTrigger>
-            <SheetContent side="left" class="w-80 overflow-y-auto overscroll-contain p-4">
-                <SheetHeader class="p-0 pb-4">
-                    <SheetTitle>Projects</SheetTitle>
-                </SheetHeader>
+        <AdaptiveSheet bind:open={sheetOpen} side="left" title="Projects" sheetClass="w-80">
+            {#snippet trigger(props)}
+                <Button {...props} variant="outline" size="sm" class="gap-2">
+                    <ListBulleted class="size-4" />
+                    All projects
+                </Button>
+            {/snippet}
+            <div class="p-4">
                 <ProjectRail
                     {navigation}
                     {team}
                     {currentId}
                     onNavigate={() => (sheetOpen = false)}
                 />
-            </SheetContent>
-        </Sheet>
+            </div>
+        </AdaptiveSheet>
     </div>
 
     <div class="min-w-0">

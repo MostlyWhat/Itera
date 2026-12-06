@@ -20,11 +20,12 @@
 <div
     class="relative flex min-h-svh flex-col overflow-x-clip bg-background text-foreground"
 >
-    <WeekFrame />
+    <!-- ITERA-12: a phone shows the form as an app screen, with no week lines. -->
+    <WeekFrame class="hidden sm:grid" />
 
-    <header class="relative border-b border-border bg-background">
+    <header class="relative pt-[env(safe-area-inset-top)] sm:border-b sm:border-border sm:bg-background">
         <div
-            class="mx-auto flex h-16 max-w-7xl items-center px-4 sm:px-10 lg:px-4"
+            class="mx-auto flex h-16 max-w-7xl items-center px-5 sm:px-10 lg:px-4"
         >
             <Link href={home()} class="flex items-center gap-2.5">
                 <span
@@ -42,7 +43,7 @@
     >
         <!-- The form sits on Tuesday to Friday on large screens. -->
         <div
-            class="col-span-7 bg-background px-4 py-16 sm:col-span-5 sm:col-start-2 sm:px-8 sm:py-24 lg:col-span-3 lg:col-start-3"
+            class="col-span-7 bg-background px-5 pt-6 pb-10 sm:col-span-5 sm:col-start-2 sm:px-8 sm:py-24 lg:col-span-3 lg:col-start-3 max-sm:[&_input:not([type=checkbox])]:h-12 max-sm:[&_input:not([type=checkbox])]:rounded-xl max-sm:[&_input:not([type=checkbox])]:text-base max-sm:[&_[data-slot=button].w-full]:h-12 max-sm:[&_[data-slot=button].w-full]:rounded-xl max-sm:[&_[data-slot=button].w-full]:text-base"
         >
             <div class="mx-auto w-full max-w-sm">
                 <div class="mb-8 space-y-2">

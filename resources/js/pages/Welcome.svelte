@@ -31,9 +31,10 @@
 <div class="min-h-screen overflow-x-clip bg-background text-foreground">
     <div class="relative">
         <!-- The week frame: seven day columns behind the whole page. -->
-        <WeekFrame />
+        <!-- ITERA-12: the week lines show from the sm breakpoint. On a phone they read as a table. -->
+        <WeekFrame class="hidden sm:grid" />
 
-        <header class="relative border-b border-border bg-background">
+        <header class="sticky top-0 z-30 border-b border-border bg-background/85 pt-[env(safe-area-inset-top)] backdrop-blur-xl sm:relative sm:bg-background sm:pt-0 sm:backdrop-blur-none">
             <nav
                 class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-10 lg:px-4"
             >
@@ -86,7 +87,7 @@
                 {#each days as day (day)}
                     <span
                         aria-hidden="true"
-                        class="px-2 pt-3 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase sm:px-4"
+                        class="hidden px-2 pt-3 text-xs font-medium tracking-[0.08em] text-muted-foreground uppercase sm:block sm:px-4"
                     >
                         <span class="sm:hidden">{day.charAt(0)}</span>
                         <span class="hidden sm:inline">{day}</span>
@@ -94,7 +95,7 @@
                 {/each}
 
                 <div
-                    class="col-span-7 px-4 pt-20 pb-24 sm:pt-28 lg:col-span-5 lg:pt-28 lg:pb-24"
+                    class="col-span-7 px-4 pt-10 pb-10 sm:pt-28 sm:pb-24 lg:col-span-5 lg:pt-28 lg:pb-24"
                 >
                     <h1
                         id="hero-title"
@@ -110,7 +111,7 @@
                         each task story points, and plan a Monday-to-Sunday
                         sprint that fits.
                     </p>
-                    <div class="mt-9 flex flex-wrap gap-3">
+                    <div class="mt-8 grid gap-3 sm:mt-9 sm:flex sm:flex-wrap [&>a]:max-sm:h-12 [&>a]:max-sm:w-full [&>a]:max-sm:justify-center [&>a]:max-sm:rounded-xl [&>a]:max-sm:text-base">
                         {#if auth.user}
                             <Link href={toUrl(dashboardUrl)} class={primary}>
                                 Open your dashboard
@@ -128,7 +129,7 @@
 
                 <!-- The weekly ritual on its days: plan Monday, work, review Sunday. -->
                 <ol
-                    class="col-span-7 grid grid-cols-1 pb-16 sm:grid-cols-7 sm:pb-20"
+                    class="col-span-7 mx-4 mb-10 grid grid-cols-1 overflow-hidden rounded-2xl border border-border sm:mx-0 sm:mb-0 sm:grid-cols-7 sm:overflow-visible sm:rounded-none sm:border-0 sm:pb-20"
                     aria-label="How a week works in Itera"
                 >
                     <li class="ritual sm:col-span-1">
@@ -173,13 +174,13 @@
                 <div class="mx-auto grid max-w-7xl grid-cols-7 sm:px-6 lg:px-0">
                     <h2
                         id="how-title"
-                        class="col-span-7 px-4 pt-20 text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-4xl lg:col-span-2 lg:pt-28"
+                        class="col-span-7 px-4 pt-12 text-3xl leading-tight sm:pt-20 font-semibold tracking-[-0.02em] text-balance sm:text-4xl lg:col-span-2 lg:pt-28"
                     >
                         Order it, size it, fit it in a week.
                     </h2>
 
                     <div
-                        class="col-span-7 pt-10 pb-20 lg:col-span-5 lg:pt-28 lg:pb-28"
+                        class="col-span-7 pt-8 pb-12 sm:pt-10 sm:pb-20 lg:col-span-5 lg:pt-28 lg:pb-28"
                     >
                         <article class="step">
                             <h3 class="step-title">
@@ -255,7 +256,7 @@
             <!-- Who it is for -->
             <section class="border-t border-border" aria-labelledby="who-title">
                 <div class="mx-auto grid max-w-7xl grid-cols-7 sm:px-6 lg:px-0">
-                    <div class="col-span-7 px-4 py-20 lg:col-span-5 lg:py-28">
+                    <div class="col-span-7 px-4 py-12 sm:py-20 lg:col-span-5 lg:py-28">
                         <h2
                             id="who-title"
                             class="text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-4xl"
@@ -278,7 +279,7 @@
             <!-- Beta -->
             <section class="border-t border-border" aria-labelledby="beta-title">
                 <div class="mx-auto grid max-w-7xl grid-cols-7 sm:px-6 lg:px-0">
-                    <div class="col-span-7 px-4 pt-20 lg:col-span-2 lg:py-28">
+                    <div class="col-span-7 px-4 pt-12 sm:pt-20 lg:col-span-2 lg:py-28">
                         <h2
                             id="beta-title"
                             class="text-3xl leading-tight font-semibold tracking-[-0.02em] text-balance sm:text-4xl"
@@ -300,7 +301,7 @@
                         {/if}
                     </div>
                     <ul
-                        class="col-span-7 pt-10 pb-20 text-[15px] lg:col-span-5 lg:pt-28 lg:pb-28"
+                        class="col-span-7 pt-8 pb-12 text-[15px] sm:pt-10 sm:pb-20 lg:col-span-5 lg:pt-28 lg:pb-28"
                     >
                         <li class="beta-item">Anyone can sign up and test it.</li>
                         <li class="beta-item">
@@ -353,9 +354,18 @@
         line-height: 1.45;
     }
 
+    /* On a phone the three steps sit in one rounded card, split by lines. */
+    .ritual + .ritual {
+        border-top: 1px solid var(--border);
+    }
+
     @media (min-width: 40rem) {
         .ritual {
             padding-bottom: 0;
+        }
+
+        .ritual + .ritual {
+            border-top: 0;
         }
     }
 

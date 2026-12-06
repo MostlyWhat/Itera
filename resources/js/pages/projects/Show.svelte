@@ -210,6 +210,8 @@
                     {/if}
                 </button>
 
+                <!-- ITERA-12: on a phone the date and points go under the title, so the title keeps the row width. -->
+                <div class="flex min-w-0 flex-1 flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <div class="flex min-w-0 flex-1 flex-col gap-0.5">
                     <div class="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:items-center sm:gap-3">
                         <button
@@ -251,7 +253,7 @@
                     {/if}
                 </div>
 
-                <div class="flex shrink-0 items-center gap-3 text-xs tabular-nums">
+                <div class="flex shrink-0 items-center gap-2 text-xs tabular-nums sm:gap-3">
                     {#if task.progress}
                         <button
                             type="button"
@@ -282,7 +284,7 @@
                     {/if}
                     <span
                         class={cn(
-                            'flex h-6 min-w-12 items-center justify-center rounded-md border px-1.5',
+                            'flex h-6 min-w-10 items-center justify-center rounded-md border px-1.5 sm:min-w-12',
                             task.storyPoints === null
                                 ? 'border-dashed border-border text-muted-foreground'
                                 : 'border-border text-foreground',
@@ -291,6 +293,7 @@
                     >
                         {task.storyPoints === null ? '– pts' : `${task.storyPoints} pts`}
                     </span>
+                </div>
                 </div>
 
                 <DropdownMenu>
@@ -336,13 +339,14 @@
                 <div class="min-w-0 space-y-1">
                     <h1 class="type-title wrap-break-word">{project.name}</h1>
                     <p
-                        class="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground tabular-nums"
+                        class="flex flex-col gap-x-2 text-sm text-muted-foreground tabular-nums sm:flex-row sm:flex-wrap sm:items-center"
                     >
+                        <!-- ITERA-12: a phone puts each fact on its own line, so no dot hangs at a line end. -->
                         <span>{project.areaName}</span>
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" class="hidden sm:inline">·</span>
                         <span>{openTasks.length} open, {openPoints} points</span>
                         {#if overdueCount > 0}
-                            <span aria-hidden="true">·</span>
+                            <span aria-hidden="true" class="hidden sm:inline">·</span>
                             <span class="flex items-center gap-1 font-medium text-destructive">
                                 <WarningAltFilled class="size-4" />
                                 {overdueCount} overdue

@@ -1,5 +1,5 @@
 <script lang="ts">
-    import { page, router } from '@inertiajs/svelte';
+    import { page } from '@inertiajs/svelte';
     import Checkmark from 'carbon-icons-svelte/lib/Checkmark.svelte';
     import ChevronSort from 'carbon-icons-svelte/lib/ChevronSort.svelte';
     import Add from 'carbon-icons-svelte/lib/Add.svelte';
@@ -16,7 +16,7 @@
         DropdownMenuTrigger,
     } from '@/components/ui/dropdown-menu';
     import { cn } from '@/lib/utils';
-    import { switchMethod } from '@/routes/teams';
+    import { switchTeam as switchTo } from '@/lib/switch-team';
     import type { Team } from '@/types';
 
     let { inHeader = false }: { inHeader?: boolean } = $props();
@@ -41,34 +41,7 @@
         return () => query.removeEventListener('change', update);
     });
 
-    const switchTeam = (team: Team) => {
-        const previousTeamSlug = currentTeam?.slug;
-
-        const options = {
-            onFinish: () => {
-                if (!previousTeamSlug || typeof window === 'undefined') {
-                    router.reload();
-
-                    return;
-                }
-
-                const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-                const segment = `/${previousTeamSlug}`;
-
-                if (currentUrl.includes(segment)) {
-                    router.visit(currentUrl.replace(segment, `/${team.slug}`), {
-                        replace: true,
-                    });
-
-                    return;
-                }
-
-                router.reload();
-            },
-        };
-
-        router.visit(switchMethod(team.slug), options);
-    };
+    const switchTeam = (team: Team) => switchTo(team, currentTeam?.slug);
 </script>
 
 <DropdownMenu>

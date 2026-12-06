@@ -47,3 +47,7 @@ yarn-error.log
 
 # Wasmer deployment staging directory
 /deploy
+
+# Pest browser test output (ITERA-12)
+/tests/Browser/Screenshots
+/tests/Browser/Traces

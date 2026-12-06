@@ -17,6 +17,7 @@ To write a new story document, follow [How to write a story document](writing-gu
 | [ITERA-09](itera-09.md) | Weekly recurring tasks                  | 2      | FR-10, NFR-4       | [#14](https://github.com/MostlyWhat/Itera/pull/14) | Done   |
 | [ITERA-10](itera-10.md) | Sprint review and unfinished work       | 2      | FR-8, FR-9         | [#15](https://github.com/MostlyWhat/Itera/pull/15) | Done   |
 | [ITERA-11](itera-11.md) | Sprint history and capacity suggestions | 3      | FR-9, FR-11, NFR-4 | [#19](https://github.com/MostlyWhat/Itera/pull/19) | Done   |
+| [ITERA-12](itera-12.md) | Use on computer and phone               | 3      | NFR-2, NFR-3       | [#20](https://github.com/MostlyWhat/Itera/pull/20) | Done   |
 
 ITERA-12 (computer and phone) is in Sprint 3. It gets its document when its pull request merges.
 

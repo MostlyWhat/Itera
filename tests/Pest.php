@@ -1,5 +1,13 @@
 <?php
 
+use App\Enums\StoryPoints;
+use App\Enums\TaskStatus;
+use App\Models\Area;
+use App\Models\Project;
+use App\Models\Sprint;
+use App\Models\SprintCommitment;
+use App\Models\Task;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -22,6 +30,12 @@ pest()->extend(TestCase::class)
 // casts, but they never touch the database: no RefreshDatabase here.
 pest()->extend(TestCase::class)
     ->in('Unit');
+
+// Browser tests run real pages in Chromium through Playwright. They need
+// the built assets: run `pnpm run build` before `php artisan test`.
+pest()->extend(TestCase::class)
+    ->use(RefreshDatabase::class)
+    ->in('Browser');
 
 /*
 |--------------------------------------------------------------------------
@@ -49,7 +63,53 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * A student with one Area, one Project, and a Sprint for this week with
+ * tasks in each board column. The browser tests use it (ITERA-12).
+ */
+function studentWithAPlannedWeek(): User
 {
-    // ..
+    $user = User::factory()->create(['name' => 'Mali Student']);
+    $area = Area::factory()->for($user->currentTeam)->create(['name' => 'University']);
+    $project = Project::factory()->for($area)->create(['name' => 'Biology 101']);
+    $sprint = Sprint::factory()->for($user->currentTeam)->create(['goal' => 'Hand in the lab report']);
+
+    $tasks = [
+        ['Write the method section', TaskStatus::Todo, StoryPoints::Five],
+        ['Read chapter 7', TaskStatus::Todo, StoryPoints::Two],
+        ['Make the group slides', TaskStatus::InProgress, StoryPoints::Three],
+        ['Study for the quiz', TaskStatus::Done, StoryPoints::Three],
+    ];
+
+    foreach ($tasks as [$title, $status, $points]) {
+        $task = Task::factory()->for($project)->create([
+            'title' => $title,
+            'status' => $status,
+            'story_points' => $points,
+            'due_date' => today()->addDays(3),
+        ]);
+
+        SprintCommitment::factory()->for($sprint)->for($task)->create();
+    }
+
+    return $user;
+}
+
+/**
+ * Wait until Svelte renders the page: the main landmark and its h1. A slow CI
+ * machine can run axe before the page mounts, and axe then finds an empty page.
+ */
+function rendered(mixed $page, float $seconds = 5.0): mixed
+{
+    $until = microtime(true) + $seconds;
+
+    while (! $page->script("!!document.querySelector('main') && !!document.querySelector('h1')")) {
+        if (microtime(true) > $until) {
+            break;
+        }
+
+        $page->wait(0.1);
+    }
+
+    return $page;
 }

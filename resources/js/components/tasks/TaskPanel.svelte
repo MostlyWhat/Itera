@@ -26,14 +26,7 @@
     import TaskForm from '@/components/tasks/TaskForm.svelte';
     import { Badge } from '@/components/ui/badge';
     import { Button } from '@/components/ui/button';
-    import {
-        Sheet,
-        SheetContent,
-        SheetDescription,
-        SheetFooter,
-        SheetHeader,
-        SheetTitle,
-    } from '@/components/ui/sheet';
+    import AdaptiveSheet from '@/components/AdaptiveSheet.svelte';
     import { formatShortDate } from '@/lib/dates';
     import { store as storeTask, destroy as destroyTask, update as updateTask } from '@/routes/tasks';
     import { destroy as stopWeekly } from '@/routes/weekly';
@@ -100,13 +93,16 @@
     };
 </script>
 
-<Sheet bind:open>
-    <SheetContent side="right" class="gap-0 p-0 data-[side=right]:w-full data-[side=right]:sm:max-w-xl">
-        <SheetHeader class="gap-2 border-b border-border px-6 pt-5 pr-14 pb-4">
-            <SheetTitle class="text-base">{task ? (readOnly ? 'Task' : 'Edit task') : 'New task'}</SheetTitle>
-            <SheetDescription>{project.areaName} · {project.name}</SheetDescription>
+<AdaptiveSheet
+    bind:open
+    side="right"
+    title={task ? (readOnly ? 'Task' : 'Edit task') : 'New task'}
+    description={`${project.areaName} · ${project.name}`}
+    sheetClass="data-[side=right]:w-full data-[side=right]:sm:max-w-xl"
+>
+    {#snippet header()}
             {#if task && (task.repeatsOn || task.isOverdue)}
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                     {#if task.repeatsOn}
                         <Badge variant="secondary">
                             <Repeat aria-hidden="true" />
@@ -121,9 +117,9 @@
                     {/if}
                 </div>
             {/if}
-        </SheetHeader>
+    {/snippet}
 
-        <div class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-6">
+        <div class="px-5 py-5 sm:px-6 sm:py-6">
             {#if readOnly}
                 <p class="mb-6 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm text-muted-foreground">
                     This project is archived. Restore it to change this task.
@@ -160,7 +156,7 @@
             {/if}
         </div>
 
-        <SheetFooter class="flex-row flex-wrap items-center gap-2 border-t border-border px-6 py-3">
+    {#snippet footer()}
             {#if readOnly}
                 <Button variant="outline" class="ms-auto" onclick={close}>Close</Button>
             {:else if confirming}
@@ -191,6 +187,5 @@
                     {task ? 'Save task' : 'Add task'}
                 </Button>
             {/if}
-        </SheetFooter>
-    </SheetContent>
-</Sheet>
+    {/snippet}
+</AdaptiveSheet>

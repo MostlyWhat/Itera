@@ -16,6 +16,7 @@
 
 <script lang="ts">
     import { Link, page, router } from '@inertiajs/svelte';
+    import { tick } from 'svelte';
     import { flip } from 'svelte/animate';
     import { cubicOut } from 'svelte/easing';
     import { prefersReducedMotion } from 'svelte/motion';
@@ -124,6 +125,31 @@
         detailOpen = true;
     };
 
+    // ITERA-12: the column that fills the phone screen, for the column buttons.
+    let boardElement = $state<HTMLElement | null>(null);
+    let visibleColumn = $state(0);
+
+    const columnStep = (element: HTMLElement): number => {
+        const first = element.children[0] as HTMLElement | undefined;
+        const second = element.children[1] as HTMLElement | undefined;
+
+        return first && second ? second.offsetLeft - first.offsetLeft : element.clientWidth;
+    };
+
+    const onBoardScroll = () => {
+        if (boardElement) {
+            visibleColumn = Math.round(boardElement.scrollLeft / columnStep(boardElement));
+        }
+    };
+
+    const showColumn = (index: number) => {
+        boardElement?.scrollTo({
+            left: index * columnStep(boardElement),
+            behavior: prefersReducedMotion.current ? 'instant' : 'smooth',
+        });
+        visibleColumn = index;
+    };
+
     let dragging = $state<number | null>(null);
     let dropTarget = $state<Status | null>(null);
     let announcement = $state('');
@@ -159,11 +185,31 @@
         );
     };
 
-    const step = (card: Card, direction: -1 | 1) => {
+    const step = async (card: Card, direction: -1 | 1) => {
         const next = order[order.indexOf(card.status) + direction];
 
-        if (next) {
-            move(card, next);
+        if (!next) {
+            return;
+        }
+
+        move(card, next);
+
+        // ITERA-12: the card leaves its column, so keep the keyboard focus on
+        // it in the new column, and on a phone show that column.
+        await tick();
+
+        // The old card can still fade out, so look only in the new column.
+        const moved = document.querySelector(
+            `[aria-labelledby="column-${next}"] [data-card="${card.taskId}"]`,
+        );
+        const button =
+            moved?.querySelector<HTMLButtonElement>(`[data-move="${direction}"]`) ??
+            moved?.querySelector<HTMLButtonElement>('[data-move]');
+
+        button?.focus();
+
+        if (boardElement && boardElement.scrollWidth > boardElement.clientWidth) {
+            showColumn(order.indexOf(next));
         }
     };
 
@@ -236,13 +282,38 @@
                 </Link>
             </div>
         {:else}
-            <div class="grid gap-4 md:grid-cols-3 md:items-start">
+            <!-- ITERA-12: on a phone the columns sit side by side and you swipe
+                 between them. These buttons show where you are and jump to a column. -->
+            <nav aria-label="Board columns" class="-mt-2 flex gap-1.5 md:hidden">
+                {#each board.columns as column, columnIndex (column.status)}
+                    <button
+                        type="button"
+                        class={cn(
+                            'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-md border px-2 text-sm transition-colors duration-150',
+                            visibleColumn === columnIndex
+                                ? 'border-primary bg-accent font-medium text-foreground'
+                                : 'border-border text-muted-foreground',
+                        )}
+                        aria-current={visibleColumn === columnIndex ? 'true' : undefined}
+                        onclick={() => showColumn(columnIndex)}
+                    >
+                        <span class="truncate">{column.label}</span>
+                        <span class="tabular-nums">{columnCards(column.status).length}</span>
+                    </button>
+                {/each}
+            </nav>
+
+            <div
+                bind:this={boardElement}
+                onscroll={onBoardScroll}
+                class="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-3 md:items-start md:gap-4 md:overflow-visible md:px-0 md:pb-0"
+            >
                 {#each board.columns as column, columnIndex (column.status)}
                     {@const items = columnCards(column.status)}
                     <section
                         aria-labelledby={`column-${column.status}`}
                         class={cn(
-                            'flex flex-col rounded-xl border bg-muted/30 transition-colors md:min-h-48',
+                            'flex w-[85%] shrink-0 snap-start flex-col rounded-xl border bg-muted/30 transition-colors md:w-auto md:min-h-48',
                             dropTarget === column.status
                                 ? 'border-primary bg-accent/60'
                                 : 'border-border',
@@ -283,6 +354,7 @@
                                     in:receive={{ key: card.taskId }}
                                     out:send={{ key: card.taskId }}
                                     animate:flip={{ duration: flipDuration }}
+                                    data-card={card.taskId}
                                     draggable="true"
                                     ondragstart={(event: DragEvent) => {
                                         dragging = card.taskId;
@@ -355,7 +427,8 @@
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    class="size-7 text-muted-foreground hover:text-foreground"
+                                                    class="size-7 text-muted-foreground hover:text-foreground pointer-coarse:size-10"
+                                                    data-move="-1"
                                                     aria-label={`Move ${card.title} to ${labelOf(order[columnIndex - 1])}`}
                                                     onclick={() => step(card, -1)}
                                                 >
@@ -366,7 +439,8 @@
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    class="size-7 text-muted-foreground hover:text-foreground"
+                                                    class="size-7 text-muted-foreground hover:text-foreground pointer-coarse:size-10"
+                                                    data-move="1"
                                                     aria-label={`Move ${card.title} to ${labelOf(order[columnIndex + 1])}`}
                                                     onclick={() => step(card, 1)}
                                                 >
