@@ -9,6 +9,8 @@ use App\Models\SprintCommitment;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Testing\TestResponse;
+use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
 /*
@@ -25,6 +27,27 @@ use Tests\TestCase;
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
     ->in('Feature');
+
+/*
+| Deferred props (load time). The first response of a page leaves out its
+| deferred props, and the browser loads them in a second request. These
+| macros make that second request, so a test can check all the props.
+*/
+TestResponse::macro('assertInertiaDeferred', function (Closure $callback): TestResponse {
+    /** @var TestResponse $this */
+    return $this->assertInertia(fn (Assert $page) => $page->reload($callback, except: 'no-prop'));
+});
+
+TestResponse::macro('deferredProps', function (?string $key = null): mixed {
+    $props = [];
+
+    /** @var TestResponse $this */
+    $this->assertInertiaDeferred(function (Assert $page) use (&$props) {
+        $props = $page->toArray()['props'];
+    });
+
+    return $key === null ? $props : data_get($props, $key);
+});
 
 // Unit tests boot the application for helpers such as today() and the model
 // casts, but they never touch the database: no RefreshDatabase here.

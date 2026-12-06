@@ -139,7 +139,7 @@ test('the priority page lists the stack and the open tasks in stack order', func
     Task::factory()->for($lab)->create(['title' => 'Ask the tutor']);
     Task::factory()->for($lab)->done()->create(['title' => 'Book the lab']);
 
-    $titles = fn () => collect($this->actingAs($user)->get(route('priority', $slug))->inertiaProps('tasks'))->pluck('title')->all();
+    $titles = fn () => collect($this->actingAs($user)->get(route('priority', $slug))->deferredProps('tasks'))->pluck('title')->all();
 
     expect($titles())->toBe(['Read the manual', 'Write the method', 'Ask the tutor', 'Make flash cards', 'Swap a shift']);
 
@@ -150,7 +150,7 @@ test('the priority page lists the stack and the open tasks in stack order', func
 
     $this->actingAs($user)
         ->get(route('priority', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->component('priority/Index')
             ->where('areas.0.name', 'Job')
             ->where('areas.1.projects.0.name', 'Midterm')
@@ -177,7 +177,7 @@ test('the sprint backlog and the board follow the priority stack', function () {
         SprintCommitment::factory()->for($sprint)->create(['task_id' => $task->id]);
     }
 
-    $cards = collect($this->actingAs($user)->get(route('dashboard', $slug))->inertiaProps('board.cards'))->pluck('title')->all();
+    $cards = collect($this->actingAs($user)->get(route('dashboard', $slug))->deferredProps('board.cards'))->pluck('title')->all();
     expect($cards)->toBe(['Job task', 'Biology task']);
 
     Carbon::setTestNow();

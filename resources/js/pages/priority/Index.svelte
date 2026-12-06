@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-    import { Link, page, router } from '@inertiajs/svelte';
+    import { Deferred, Link, page, router } from '@inertiajs/svelte';
     import ArrowRight from 'carbon-icons-svelte/lib/ArrowRight.svelte';
     import ChevronDown from 'carbon-icons-svelte/lib/ChevronDown.svelte';
     import Layers from 'carbon-icons-svelte/lib/Layers.svelte';
@@ -26,6 +26,7 @@
     import { SvelteSet } from 'svelte/reactivity';
     import { slide } from 'svelte/transition';
     import AppHead from '@/components/AppHead.svelte';
+    import ListSkeleton from '@/components/skeletons/ListSkeleton.svelte';
     import PriorityStack from '@/components/priority/PriorityStack.svelte';
     import { buttonVariants } from '@/components/ui/button';
     import { formatShortDate } from '@/lib/dates';
@@ -64,13 +65,14 @@
 
     let {
         areas,
-        tasks,
+        tasks = [],
         nextSprint,
         sortingMode,
         sortingModes,
     }: {
         areas: { id: number; name: string; projects: { id: number; name: string }[] }[];
-        tasks: QueueTask[];
+        // Load time: the queue loads after the page shows (a deferred prop).
+        tasks?: QueueTask[];
         nextSprint: NextSprint | null;
         sortingMode: string;
         sortingModes: { value: string; label: string; description: string }[];
@@ -83,7 +85,13 @@
     let mode = $derived(sortingMode);
     const chooseMode = (value: string) => {
         mode = value;
-        router.put(saveMode(team).url, { sorting_mode: value }, { preserveScroll: true, preserveState: true });
+        // Load time: only the props that change, the deferred queue included, so
+        // the queue does not fall back to its skeleton.
+        router.put(
+            saveMode(team).url,
+            { sorting_mode: value },
+            { preserveScroll: true, preserveState: true, only: ['tasks', 'sortingMode', 'nextSprint'] },
+        );
     };
     const modeIcons: Record<string, Component> = {
         stack: ListNumbered,
@@ -352,13 +360,19 @@
                 <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <h2 id="queue-title" class="type-section">
                         Your queue
-                        <span class="font-normal text-muted-foreground tabular-nums">({tasks.length})</span>
+                        {#if page.props.tasks !== undefined}
+                            <span class="font-normal text-muted-foreground tabular-nums">({tasks.length})</span>
+                        {/if}
                     </h2>
                     <p class="text-sm text-muted-foreground">
                         Sorted by <span class="font-medium text-foreground">{modeLabel}</span>
                     </p>
                 </div>
 
+                <Deferred data="tasks">
+                    {#snippet fallback()}
+                        <ListSkeleton rows={5} label="your queue" />
+                    {/snippet}
                 {#if nextSprint && room !== null && nextSprint.targetPoints}
                     {@const target = nextSprint.targetPoints}
                     <div class="flex flex-col gap-2 rounded-lg border border-border bg-card px-4 py-3">
@@ -473,6 +487,7 @@
                         {/each}
                     </ol>
                 {/if}
+                </Deferred>
             </section>
         </div>
     {/if}

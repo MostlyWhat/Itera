@@ -26,14 +26,16 @@ class SprintHistoryController extends Controller
     {
         $team = $request->user()->currentTeam;
 
-        $sprints = $team->sprints()
-            ->whereDate('week_end', '<', today())
-            ->with(['commitments', 'retrospective'])
-            ->get();
-
+        // Load time: the page shows first, then the history loads in a second
+        // request. Both props load in one request (the "history" group).
         return Inertia::render('sprints/History', [
-            'sprints' => $sprints->map(fn (Sprint $sprint) => $this->row($sprint))->values(),
-            'suggestion' => $suggestion->forTeam($team),
+            'sprints' => Inertia::defer(fn () => $team->sprints()
+                ->whereDate('week_end', '<', today())
+                ->with(['commitments', 'retrospective'])
+                ->get()
+                ->map(fn (Sprint $sprint) => $this->row($sprint))
+                ->values(), 'history'),
+            'suggestion' => Inertia::defer(fn () => $suggestion->forTeam($team), 'history'),
         ]);
     }
 

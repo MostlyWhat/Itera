@@ -49,7 +49,7 @@ function userWithMixedTasks(): array
  */
 function priorityTitles(User $user, string $slug): array
 {
-    return collect(test()->actingAs($user)->get(route('priority', $slug))->inertiaProps('tasks'))
+    return collect(test()->actingAs($user)->get(route('priority', $slug))->deferredProps('tasks'))
         ->pluck('title')
         ->all();
 }
@@ -102,7 +102,7 @@ test('overdue tasks show and are marked in every mode', function (SortingMode $m
     [$user, $slug] = userWithMixedTasks();
     $user->update(['sorting_mode' => $mode]);
 
-    $tasks = collect($this->actingAs($user)->get(route('priority', $slug))->inertiaProps('tasks'));
+    $tasks = collect($this->actingAs($user)->get(route('priority', $slug))->deferredProps('tasks'));
 
     expect($tasks->where('isOverdue', true)->pluck('title')->all())->toBe(['Swap a shift'])
         ->and($tasks->firstWhere('title', 'Email the manager')['isDueSoon'])->toBeTrue()
@@ -125,7 +125,7 @@ test('the sprint backlog and the board use the saved mode', function () {
         SprintCommitment::factory()->for($sprint)->create(['task_id' => $task->id]);
     }
 
-    $cards = collect($this->actingAs($user)->get(route('dashboard', $slug))->inertiaProps('board.cards'))->pluck('title')->all();
+    $cards = collect($this->actingAs($user)->get(route('dashboard', $slug))->deferredProps('board.cards'))->pluck('title')->all();
     expect($cards)->toBe(['Email the manager', 'Read the manual']);
 });
 

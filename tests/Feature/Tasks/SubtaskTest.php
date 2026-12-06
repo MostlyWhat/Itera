@@ -125,7 +125,7 @@ test('done subtasks do not finish the parent task or give it points', function (
     // The board counts the 5 points only from the Done column.
     $this->actingAs($user)
         ->get(route('dashboard', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('board.cards.0.status', 'todo')
             ->where('board.cards.0.points', 5)
             ->where('board.cards.0.progress', ['done' => 2, 'total' => 2, 'percent' => 100])

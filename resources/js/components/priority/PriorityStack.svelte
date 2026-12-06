@@ -69,7 +69,8 @@
         highlightTimer = setTimeout(() => (highlighted = null), 900);
     };
 
-    const options = { preserveScroll: true, preserveState: true } as const;
+    // Load time: reload the stack and the deferred queue in the same response.
+    const options = { preserveScroll: true, preserveState: true, only: ['areas', 'tasks', 'nextSprint'] };
 
     const moved = <T,>(list: T[], from: number, to: number): T[] => {
         const next = [...list];

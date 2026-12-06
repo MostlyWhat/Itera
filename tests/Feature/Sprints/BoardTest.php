@@ -48,7 +48,7 @@ test('the dashboard shows the sprint tasks in to do, in progress, and done', fun
 
     $this->actingAs($user)
         ->get(route('dashboard', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->component('Dashboard')
             ->where('board.sprint.goal', 'Hand in the lab report')
             ->where('board.columns', [
@@ -71,7 +71,7 @@ test('the dashboard has no board without a sprint this week', function () {
 
     $this->actingAs($user)
         ->get(route('dashboard', $user->currentTeam->slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('board', null)
             ->where('setup', ['hasProject' => false, 'hasTask' => false]));
 });
@@ -82,13 +82,13 @@ test('the setup steps on the dashboard follow what the user has made', function 
 
     $this->actingAs($user)
         ->get(route('dashboard', $user->currentTeam->slug))
-        ->assertInertia(fn (Assert $page) => $page->where('setup', ['hasProject' => true, 'hasTask' => false]));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('setup', ['hasProject' => true, 'hasTask' => false]));
 
     Task::factory()->for($project)->create();
 
     $this->actingAs($user)
         ->get(route('dashboard', $user->currentTeam->slug))
-        ->assertInertia(fn (Assert $page) => $page->where('setup', ['hasProject' => true, 'hasTask' => true]));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('setup', ['hasProject' => true, 'hasTask' => true]));
 });
 
 test('moving a card saves the status and the board shows it after a reload', function () {
@@ -103,7 +103,7 @@ test('moving a card saves the status and the board shows it after a reload', fun
 
     $this->actingAs($user)
         ->get(route('dashboard', $slug))
-        ->assertInertia(fn (Assert $page) => $page->where('board.cards.0.status', 'in_progress'));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('board.cards.0.status', 'in_progress'));
 });
 
 test('moving a card to done sets the completion time and back clears it', function () {
