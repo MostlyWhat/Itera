@@ -119,20 +119,26 @@ function studentWithAPlannedWeek(): User
 }
 
 /**
- * Wait until Svelte renders the page: the main landmark and its h1. A slow CI
- * machine can run axe before the page mounts, and axe then finds an empty page.
+ * Wait until Svelte renders the page and its deferred data. A slow CI machine
+ * can run axe before the page mounts, and axe then finds an empty page.
  */
 function rendered(mixed $page, float $seconds = 5.0): mixed
 {
     $until = microtime(true) + $seconds;
 
-    while (! $page->script("!!document.querySelector('main') && !!document.querySelector('h1')")) {
+    // The page frame, its h1, and no skeleton left: the deferred data loaded.
+    $ready = "!!document.querySelector('main') && !!document.querySelector('h1') && !document.querySelector('[aria-busy=\"true\"]')";
+
+    while (! $page->script($ready)) {
         if (microtime(true) > $until) {
             break;
         }
 
         $page->wait(0.1);
     }
+
+    // Let CSS transitions end (200 ms), so axe measures the final colors.
+    $page->wait(0.3);
 
     return $page;
 }
