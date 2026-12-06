@@ -27,14 +27,14 @@ test('the main pages have no accessibility issues', function (string $device) {
 
     foreach ($paths as $path) {
         $page = visit($path);
-        ($device === 'phone' ? $page->on()->mobile() : $page->on()->desktop())
+        rendered($device === 'phone' ? $page->on()->mobile() : $page->on()->desktop())
             ->assertNoAccessibilityIssues(3);
     }
 })->with(['phone', 'computer']);
 
 test('the pages for guests have no accessibility issues', function () {
     foreach (['/', '/login', '/register', '/forgot-password'] as $path) {
-        visit($path)->on()->mobile()->assertNoAccessibilityIssues(3);
+        rendered(visit($path)->on()->mobile())->assertNoAccessibilityIssues(3);
     }
 });
 

@@ -94,3 +94,22 @@ function studentWithAPlannedWeek(): User
 
     return $user;
 }
+
+/**
+ * Wait until Svelte renders the page: the main landmark and its h1. A slow CI
+ * machine can run axe before the page mounts, and axe then finds an empty page.
+ */
+function rendered(mixed $page, float $seconds = 5.0): mixed
+{
+    $until = microtime(true) + $seconds;
+
+    while (! $page->script("!!document.querySelector('main') && !!document.querySelector('h1')")) {
+        if (microtime(true) > $until) {
+            break;
+        }
+
+        $page->wait(0.1);
+    }
+
+    return $page;
+}
