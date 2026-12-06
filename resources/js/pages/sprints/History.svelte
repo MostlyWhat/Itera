@@ -11,9 +11,10 @@
 </script>
 
 <script lang="ts">
-    import { Link, page } from '@inertiajs/svelte';
+    import { Deferred, Link, page } from '@inertiajs/svelte';
     import ChevronDown from 'carbon-icons-svelte/lib/ChevronDown.svelte';
     import AppHead from '@/components/AppHead.svelte';
+    import ListSkeleton from '@/components/skeletons/ListSkeleton.svelte';
     import type { Suggestion } from '@/components/sprints/TargetHint.svelte';
     import { buttonVariants } from '@/components/ui/button';
     import { formatShortDate, formatWeekRange } from '@/lib/dates';
@@ -37,7 +38,8 @@
 
     // The past sprints of the team, newest first (ITERA-11). Every number is
     // the one the sprint saved, so later task edits do not change it.
-    let { sprints, suggestion }: { sprints: HistorySprint[]; suggestion: Suggestion | null } = $props();
+    // Load time: both props load after the page shows (deferred props).
+    let { sprints = [], suggestion = null }: { sprints?: HistorySprint[]; suggestion?: Suggestion | null } = $props();
 
     const team = $derived((page.props.currentTeam as Team).slug);
 
@@ -78,6 +80,10 @@
         <Link href={index(team)} class={buttonVariants({ variant: 'outline' })}>Plan a sprint</Link>
     </header>
 
+    <Deferred data={['sprints', 'suggestion']}>
+        {#snippet fallback()}
+            <ListSkeleton rows={4} label="the sprint history" />
+        {/snippet}
     {#if sprints.length === 0}
         <div class="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border px-5 py-6">
             <p class="text-sm">
@@ -238,6 +244,7 @@
             </ul>
         </section>
     {/if}
+    </Deferred>
 </div>
 
 <style>

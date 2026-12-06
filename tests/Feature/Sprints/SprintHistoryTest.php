@@ -69,7 +69,7 @@ test('the history lists past sprints, newest first, with their goals and points'
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->component('sprints/History')
             ->has('sprints', 3)
             ->where('sprints.0.id', $sprints['waiting']->id)
@@ -89,7 +89,7 @@ test('the history leaves out the sprint of this week', function () {
 
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('sprints', fn ($rows) => ! collect($rows)->contains('id', $sprints['current']->id)));
 });
 
@@ -98,7 +98,7 @@ test('the history shows the retrospective notes of a reviewed sprint', function 
 
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('sprints.1.retrospective', [
                 'went_well' => 'I booked the lab early.',
                 'blockers' => 'The printer was broken.',
@@ -114,7 +114,7 @@ test('editing a task later does not change the history', function () {
 
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('sprints.1.committedPoints', 5)
             ->where('sprints.1.completedPoints', 12)
             ->where('sprints.1.closing.done', 1));
@@ -134,7 +134,7 @@ test('deleting a task later does not change the history', function () {
 
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('sprints.1.committedPoints', 5)
             ->where('sprints.1.closing.done', 1));
 });
@@ -144,7 +144,7 @@ test('the history suggests a target from the reviewed sprints', function () {
 
     $this->actingAs($user)
         ->get(route('sprints.history', $slug))
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->where('suggestion.points', 10)
             ->where('suggestion.sprints', 2)
             ->where('suggestion.average', 10));
@@ -155,7 +155,7 @@ test('planning a sprint shows the suggested target', function () {
 
     $this->actingAs($user)
         ->get(route('sprints.index', $slug))
-        ->assertInertia(fn (Assert $page) => $page->where('suggestion.points', 10));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('suggestion.points', 10));
 });
 
 test('an open sprint page shows the suggested target, and a past one does not', function () {
@@ -163,11 +163,11 @@ test('an open sprint page shows the suggested target, and a past one does not', 
 
     $this->actingAs($user)
         ->get(route('sprints.show', [$slug, $sprints['current']]))
-        ->assertInertia(fn (Assert $page) => $page->where('suggestion.points', 10));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('suggestion.points', 10));
 
     $this->actingAs($user)
         ->get(route('sprints.show', [$slug, $sprints['older']]))
-        ->assertInertia(fn (Assert $page) => $page->where('suggestion', null));
+        ->assertInertiaDeferred(fn (Assert $page) => $page->where('suggestion', null));
 });
 
 test('users can enter their own target instead of the suggestion', function () {
@@ -186,7 +186,7 @@ test('a team without reviewed sprints gets no suggestion', function () {
     $this->actingAs($user)
         ->get(route('sprints.history', $user->currentTeam->slug))
         ->assertOk()
-        ->assertInertia(fn (Assert $page) => $page
+        ->assertInertiaDeferred(fn (Assert $page) => $page
             ->has('sprints', 0)
             ->where('suggestion', null));
 });

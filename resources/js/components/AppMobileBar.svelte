@@ -112,9 +112,9 @@
         </div>
 
         <p
-            class="max-w-[50vw] truncate text-center text-[0.9375rem] font-semibold transition-opacity duration-200 {titleShown
-                ? 'opacity-100'
-                : 'opacity-0'}"
+            class="max-w-[50vw] truncate text-center text-[0.9375rem] font-semibold transition-[opacity,visibility] duration-200 {titleShown
+                ? 'visible opacity-100'
+                : 'invisible opacity-0'}"
             aria-hidden={!titleShown}
         >
             {title}

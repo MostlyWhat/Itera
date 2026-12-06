@@ -27,6 +27,28 @@ class PriorityController extends Controller
     {
         $team = $request->user()->currentTeam;
 
+        return Inertia::render('priority/Index', [
+            'areas' => $navigation->for($team)['areas'],
+            // Load time: the page shows first, then the task list loads in a second
+            // request. The page shows a skeleton until then.
+            'tasks' => Inertia::defer(fn () => $this->tasks($team, $order)),
+            'sortingMode' => $request->user()->sorting_mode->value,
+            'sortingModes' => array_map(fn (SortingMode $mode) => [
+                'value' => $mode->value,
+                'label' => $mode->label(),
+                'description' => $mode->description(),
+            ], SortingMode::cases()),
+            'nextSprint' => $this->nextSprint($team),
+        ]);
+    }
+
+    /**
+     * The open Tasks of the team in the order of the user's sorting mode.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function tasks(Team $team, TaskOrder $order): array
+    {
         $query = Task::query()
             ->where('tasks.status', '!=', TaskStatus::Done->value)
             ->whereHas('project', fn ($projects) => $projects->active()
@@ -45,29 +67,19 @@ class PriorityController extends Controller
             ->get()
             ->keyBy('task_id');
 
-        return Inertia::render('priority/Index', [
-            'areas' => $navigation->for($team)['areas'],
-            'tasks' => $tasks->map(fn (Task $task) => [
-                'id' => $task->id,
-                'title' => $task->title,
-                'status' => $task->status->value,
-                'points' => $task->story_points?->value,
-                'dueDate' => $task->due_date?->toDateString(),
-                'isOverdue' => $task->isOverdue(),
-                'isDueSoon' => ! $task->isOverdue() && BalancedOrder::urgency($task) === 1,
-                'projectId' => $task->project->id,
-                'projectName' => $task->project->name,
-                'areaName' => $task->project->area->name,
-                'sprintWeek' => $planned->get($task->id)?->sprint->week_start->toDateString(),
-            ])->values(),
-            'sortingMode' => $request->user()->sorting_mode->value,
-            'sortingModes' => array_map(fn (SortingMode $mode) => [
-                'value' => $mode->value,
-                'label' => $mode->label(),
-                'description' => $mode->description(),
-            ], SortingMode::cases()),
-            'nextSprint' => $this->nextSprint($team),
-        ]);
+        return $tasks->map(fn (Task $task) => [
+            'id' => $task->id,
+            'title' => $task->title,
+            'status' => $task->status->value,
+            'points' => $task->story_points?->value,
+            'dueDate' => $task->due_date?->toDateString(),
+            'isOverdue' => $task->isOverdue(),
+            'isDueSoon' => ! $task->isOverdue() && BalancedOrder::urgency($task) === 1,
+            'projectId' => $task->project->id,
+            'projectName' => $task->project->name,
+            'areaName' => $task->project->area->name,
+            'sprintWeek' => $planned->get($task->id)?->sprint->week_start->toDateString(),
+        ])->values()->all();
     }
 
     /**

@@ -53,6 +53,15 @@ The `--bump` flag sets the package version to the latest registry version plus o
 
 To skip jobs, see [commit markers](development.md#commit-markers).
 
+## Caching
+
+Vite puts a content hash in each asset file name, for example `app-h5TfvDi2.js`. A new build makes new names, so a browser can keep an old file for a long time without risk.
+
+- `scripts/wasmer/stage.sh` writes a `.gz` copy of each JS, CSS, SVG, and JSON file in `public/build` (`gzip -9`).
+- `scripts/wasmer/router.php` sends each file in `public/build` with `Cache-Control: public, max-age=31536000, immutable` and `Vary: Accept-Encoding`. When the browser sends `Accept-Encoding: gzip`, the router sends the `.gz` copy with `Content-Encoding: gzip`.
+- Wasmer Edge does not compress responses itself. Without the `.gz` copies, the app script was 193 KB on the wire. With them, it is 48 KB.
+- `tests/Feature/Deployment/RouterTest.php` starts the router in the PHP built-in server with the same arguments as `wasmer.toml` and checks the headers.
+
 ## GitHub secrets
 
 | Name           | Value                                                                                            |

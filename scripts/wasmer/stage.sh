@@ -48,6 +48,12 @@ cp -R resources/views "$STAGE_DIR/resources/"
 cp -R public "$STAGE_DIR/"
 rm -rf "$STAGE_DIR/public/hot" "$STAGE_DIR/public/storage" "$STAGE_DIR/public/fonts-manifest.dev.json"
 
+# Gzip copies of the text assets. The router sends a copy to each browser
+# that accepts gzip, so the JavaScript and CSS move about 4 times faster.
+# Wasmer Edge does not compress the responses itself.
+find "$STAGE_DIR/public/build" -type f \( -name '*.js' -o -name '*.css' -o -name '*.svg' -o -name '*.json' \) \
+    -exec gzip -9 -k -n -f {} \;
+
 # Router for the PHP built-in web server.
 cp scripts/wasmer/router.php "$STAGE_DIR/router.php"
 

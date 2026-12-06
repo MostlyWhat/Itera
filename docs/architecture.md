@@ -163,6 +163,27 @@ Every app URL starts with the team slug: `/{current_team}/sprints`. Each user ha
 - **Forms** use the Inertia `<Form>` component. The server returns the validation errors.
 - **Design** uses Tailwind CSS 4 and shadcn-svelte. Icons come from `carbon-icons-svelte`.
 
+## Load time
+
+The page shows first, and the heavy data comes after it. The browser downloads less on the first visit.
+
+| Technique      | Where                                                                                     | Effect                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Deferred props | `board` and `setup` (dashboard), `tasks` (Priority), `sprints` and `suggestion` (History) | The first response has the page frame. A second request loads the data. `Inertia::defer()` on the server.      |
+| Skeletons      | `components/skeletons/BoardSkeleton.svelte` and `ListSkeleton.svelte`                     | `<Deferred>` shows a skeleton of the same size while the data loads, so the page does not jump.                |
+| Partial reload | The board move, the Priority mode, and the stack order                                    | A save sends `only: [...]`, so the deferred data comes back in the same response and no skeleton flashes.      |
+| Code splitting | Each page in `resources/js/pages`                                                         | Vite builds each page as its own file. The browser loads only the page that it shows.                          |
+| WOFF2 fonts    | `resources/fonts`                                                                         | The two font files are 184 KB, not 389 KB as TTF.                                                              |
+| Gzip and cache | `scripts/wasmer/stage.sh` and `scripts/wasmer/router.php`                                 | Text assets go out gzip-compressed with a one-year `immutable` cache. See [Deployment](deployment.md#caching). |
+
+On the first visit, the app script, the shared script, the CSS, and the main font come to about 226 KB. Before this work, they were about 831 KB.
+
+Why deferred props and not a JSON API with client loading:
+
+- The controller still prepares the props, so the MVP split stays the same, and the policies and the tests stay on the server.
+- `Inertia::defer()` puts a group of props in one second request. The board and the setup steps share one board query.
+- A save that changes deferred data asks for it with `only`, so the user never sees the skeleton after a change.
+
 ## Tests
 
 The test levels and the commands are in [Testing](testing.md).

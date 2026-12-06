@@ -15,7 +15,7 @@
 </script>
 
 <script lang="ts">
-    import { Link, page, router } from '@inertiajs/svelte';
+    import { Deferred, Link, page, router } from '@inertiajs/svelte';
     import { tick } from 'svelte';
     import { flip } from 'svelte/animate';
     import { cubicOut } from 'svelte/easing';
@@ -44,6 +44,7 @@
     import { index as projectsIndex, show as showProject } from '@/routes/projects';
     import { index as sprintsIndex, show as showSprint } from '@/routes/sprints';
     import type { DashboardInvitation } from '@/types';
+    import BoardSkeleton from '@/components/skeletons/BoardSkeleton.svelte';
 
     type Status = 'todo' | 'in_progress' | 'done';
 
@@ -181,7 +182,9 @@
         router.patch(
             updateStatus({ current_team: team, task: card.taskId }).url,
             { status },
-            { preserveScroll: true, preserveState: true },
+            // Load time: a partial reload brings the deferred board back in the
+            // same response, so the cards stay on screen and keep the focus.
+            { preserveScroll: true, preserveState: true, only: ['board', 'setup'] },
         );
     };
 
@@ -235,6 +238,11 @@
     {#if review}
         <ReviewReminder {team} sprint={review} />
     {/if}
+    <!-- Load time: the page shows at once, and the board loads after it. -->
+    <Deferred data={['board', 'setup']}>
+        {#snippet fallback()}
+            <BoardSkeleton />
+        {/snippet}
     {#if board}
         <header class="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
             <div class="min-w-0 space-y-1.5">
@@ -538,6 +546,7 @@
             {/each}
         </ol>
     {/if}
+    </Deferred>
 </div>
 
 <FormDialog bind:open={detailOpen} title={detail?.title ?? 'Task'} size="lg">

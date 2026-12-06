@@ -60,6 +60,7 @@ flowchart LR
 
 - **Backend:** controllers stay short. Changes go to `app/Actions`, page reads go to `app/Queries`, and access rules go to `app/Policies`.
 - **Frontend:** Svelte pages in `resources/js/pages` show the props and send forms. On a phone, the app uses a tab bar, a top bar, and bottom sheets ([ITERA-12](docs/stories/itera-12.md)).
+- **Load time:** a page shows first with a skeleton, and its main data loads in a second request. Built assets go out gzip-compressed with a one-year cache. See [Load time](docs/architecture.md#load-time).
 - **Teams:** each URL starts with the team slug, and each policy checks the team, so one team never sees the data of another team.
 - **Rule check:** `tests/Unit/ArchitectureTest.php` makes sure that the domain layers do not use the HTTP layer.
 

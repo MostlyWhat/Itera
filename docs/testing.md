@@ -126,6 +126,17 @@ Before the first run on a computer:
 
 CI installs Chromium with `pnpm exec playwright install --with-deps chromium` before the tests.
 
+## Deferred props
+
+Some pages load their main data in a second request (see [Load time](architecture.md#load-time)). The first response of these pages does not have that data. `tests/Pest.php` adds two macros that make the second request, as the browser does:
+
+| Macro                                 | Use                                                     |
+| ------------------------------------- | ------------------------------------------------------- |
+| `->assertInertiaDeferred(fn ($page))` | Same as `assertInertia`, with the deferred props loaded |
+| `->deferredProps('board.cards')`      | Same as `inertiaProps`, with the deferred props loaded  |
+
+`tests/Feature/Performance/DeferredPropsTest.php` checks that the first response leaves the data out.
+
 ## Coverage
 
 The Tests workflow installs PCOV and runs `php artisan test --coverage --min=95 --compact` after the other checks. The output shows the coverage of each file in `app/`. The job fails when the total coverage is below 95 %. The first measurement was 97.3 %.

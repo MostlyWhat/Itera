@@ -36,19 +36,32 @@ class DashboardController extends Controller
             ]);
 
         $team = $request->user()->currentTeam;
-        $currentBoard = $board->for($team);
+
+        // Load time: the page shows first, then the board loads in a second
+        // request (the "board" group). The board query runs one time for both
+        // props of the group.
+        $currentBoard = null;
+        $loaded = false;
+        $loadBoard = function () use ($board, $team, &$currentBoard, &$loaded) {
+            if (! $loaded) {
+                $currentBoard = $board->for($team);
+                $loaded = true;
+            }
+
+            return $currentBoard;
+        };
 
         return Inertia::render('Dashboard', [
             'pendingInvitations' => $pendingInvitations,
-            'board' => $currentBoard,
+            'board' => Inertia::defer($loadBoard, 'board'),
             // A past Sprint without a review gets a reminder. It never blocks
             // the next Sprint (ITERA-10).
             'review' => $this->sprintToReview($team),
             // Without a sprint, the dashboard shows the next setup step.
-            'setup' => $currentBoard === null ? [
+            'setup' => Inertia::defer(fn () => $loadBoard() === null ? [
                 'hasProject' => Project::query()->whereHas('area', fn ($area) => $area->whereBelongsTo($team))->exists(),
                 'hasTask' => Task::query()->whereHas('project.area', fn ($area) => $area->whereBelongsTo($team))->exists(),
-            ] : null,
+            ] : null, 'board'),
         ]);
     }
 
